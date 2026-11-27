@@ -1,0 +1,219 @@
+{
+  "version": 2,
+  "contact": {
+    "name": "Sajan Adhikari"
+  },
+  "summary": [
+    {
+      "id": "S1",
+      "text": "Java Developer / Software Engineer with 2 years of hands-on experience"
+    },
+    {
+      "id": "S2",
+      "text": "Led projects through all phases of the software development life cycle, with highly testable, decoupled code"
+    },
+    {
+      "id": "S3",
+      "text": "Uses test-driven development, which decreased development time and increased productivity"
+    },
+    {
+      "id": "S4",
+      "text": "Created RESTful web services, microservices, enterprise web applications and interactive user interfaces"
+    }
+  ],
+  "skills": [
+    {
+      "id": "K1",
+      "text": "Languages: Java, JavaScript, TypeScript, Python, SQL",
+      "list_only": true
+    },
+    {
+      "id": "K2",
+      "text": "Web: HTML, CSS, AJAX, jQuery, React",
+      "list_only": true
+    },
+    {
+      "id": "K3",
+      "text": "Web services: REST, SOAP",
+      "list_only": true
+    },
+    {
+      "id": "K4",
+      "text": "Web and application servers: Tomcat, Apache HTTP Server",
+      "list_only": true
+    },
+    {
+      "id": "K5",
+      "text": "Frameworks: Spring (MVC, Boot), React, JUnit, Mockito",
+      "list_only": true
+    },
+    {
+      "id": "K6",
+      "text": "Databases: MySQL, SQL, PostgreSQL",
+      "list_only": true
+    },
+    {
+      "id": "K7",
+      "text": "Design patterns: Singleton, Factory Method, Strategy, Observer, Builder, Adapter",
+      "list_only": true
+    },
+    {
+      "id": "K8",
+      "text": "SDLC: Agile, Waterfall, Iterative",
+      "list_only": true
+    },
+    {
+      "id": "K9",
+      "text": "Tools: IntelliJ IDEA, Visual Studio Code, Eclipse, Cursor, Claude Code, Unity, Trello, Jira, Jenkins, Sourcetree, PlantUML, Slack, Teams, Git, GitHub",
+      "list_only": true
+    },
+    {
+      "id": "K10",
+      "text": "Platforms: AWS",
+      "list_only": true
+    },
+    {
+      "id": "K12",
+      "text": "Areas: software development life cycle, system design, enterprise architecture, database design, design patterns, OOP, data structures, algorithms, requirement analysis, AI architecture and development",
+      "list_only": true
+    }
+  ],
+  "experience": [
+    {
+      "type": "work",
+      "position": "Software Engineer",
+      "organization": "Ninja Infosys PVT. LTD.",
+      "location": "Kathmandu, Nepal",
+      "start": "2022",
+      "end": "2024",
+      "note": "outsourcing company",
+      "facts": [
+        {
+          "id": "N1",
+          "text": "Developed enterprise web applications in healthcare and finance"
+        },
+        {
+          "id": "N2",
+          "text": "Contributed to the design of Java Spring-based web applications"
+        },
+        {
+          "id": "N3",
+          "text": "Created new features and integrated them with existing systems"
+        },
+        {
+          "id": "N4",
+          "text": "Wrote clean, efficient code in Java, Spring Boot, React, Hibernate and SQL"
+        },
+        {
+          "id": "N5",
+          "text": "Implemented the full UI/UX layer design, including prototyping and usability testing"
+        },
+        {
+          "id": "N6",
+          "text": "Troubleshot and debugged existing software to upgrade it"
+        },
+        {
+          "id": "N7",
+          "text": "Designed and configured the CI/CD pipeline for the project"
+        },
+        {
+          "id": "N8",
+          "text": "Completed projects on time and within budget despite challenging requirements"
+        },
+        {
+          "id": "N9",
+          "text": "Led automation for building and deploying software systems with Docker, Jenkins, Git and GitHub"
+        },
+        {
+          "id": "N10",
+          "text": "Technologies used at Ninja Infosys: Java, Spring Boot, AWS, Python, Kafka, Docker, Teradata, SQL, Concord, Looper, Prometheus, Grafana, Postman, REST API, Git, GitHub, IntelliJ IDEA",
+          "list_only": true
+        }
+      ]
+    },
+    {
+      "type": "teaching",
+      "position": "Graduate Teaching Assistant",
+      "organization": "Saint Martin's University",
+      "location": "Lacey, WA",
+      "start": "2025",
+      "end": "present",
+      "facts": [
+        {
+          "id": "T1",
+          "text": "Helped 40+ students debug Python programming assignments and understand core concepts"
+        },
+        {
+          "id": "T2",
+          "text": "Supported weekly Operating Systems and Computer Architecture labs, helping students troubleshoot assembly language code"
+        },
+        {
+          "id": "T3",
+          "text": "Mentored students in structured debugging, testing and root-cause analysis for programming and design projects"
+        },
+        {
+          "id": "T4",
+          "text": "Supported students with data structures, algorithms, OOP and software engineering concepts, one-on-one and in groups"
+        }
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "type": "academic",
+      "name": "Distributed Payment Gateway",
+      "facts": [
+        {
+          "id": "P1",
+          "text": "Distributed Payment Gateway (academic project): Built and deployed a payment gateway designed for scale and reliability using Java, Spring Boot, PostgreSQL, Swagger, Kafka/RabbitMQ, Redis, Docker, REST APIs, Maven, JSON, Git and GitHub"
+        }
+      ]
+    },
+    {
+      "type": "academic",
+      "name": "SMU Scheduler",
+      "facts": [
+        {
+          "id": "P2",
+          "text": "SMU Scheduler (academic project): Designed a scheduling application that automatically schedules classes and supports course registration, using Java, Spring, Thymeleaf, MySQL, Maven, Ajax, JSON, JavaScript, HTML, CSS, Git, GitHub and Docker"
+        }
+      ]
+    }
+  ],
+  "education": [
+    {
+      "degree": "M.S. Computer Science",
+      "institution": "Saint Martin's University",
+      "end": "December 2026",
+      "gpa": "3.9",
+      "facts": [
+        {
+          "id": "D1",
+          "text": "M.S. Computer Science, Saint Martin's University, graduating December 2026, GPA 3.9; courses include Algorithms, Enterprise Architecture, Software Engineering, Web Programming, Fundamental Programming Practices, Cloud Computing, Networking and Security, AI Architecture and Development"
+        }
+      ]
+    },
+    {
+      "degree": "Bachelor's in Information Science and Engineering",
+      "institution": "Visvesvaraya Technological University",
+      "location": "Bangalore, India",
+      "gpa": "3.83",
+      "facts": [
+        {
+          "id": "D2",
+          "text": "Bachelor's in Information Science and Engineering, Visvesvaraya Technological University, Bangalore, India, GPA 3.83"
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {
+      "id": "A1",
+      "text": "Collaborated with faculty and students to organize the 2025 CCSC Northwestern Regional Conference at Saint Martin's University"
+    },
+    {
+      "id": "A2",
+      "text": "Led the planning and execution of an inter-departmental hackathon, coordinating multiple teams"
+    }
+  ]
+}

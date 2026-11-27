@@ -1,0 +1,10 @@
+id,type,category,expected,predicted,passed,status_ok,code_faithful,judge_faithful,faithful,usable,coverage,missing_recall,kw_tailored,kw_baseline,kw_gain,traps_hit,unsupported_terms,new_numbers,source_problems,judge_issues,error,latency_s,in_tok,out_tok,j_in_tok,j_out_tok
+T01,typical,strong_fit,tailor,tailor,0,1,1,0,0,0,0.75,1.0,1.0,0.4,0.6,,,,,"Bullet 2: ""implemented RESTful APIs"" is not supported by the cited facts N2 and N4 (neither mentions RESTful API implementation).; Bullet 5: ""demonstrating microservices"" is not supported by the cited facts P2, K5, K6, K10 (the project description does not state it is a microservices architecture).",,1.4012249159859493,2275,861,2101,1677
+T16,typical,weak_fit,tailor,tailor,0,1,1,0,0,0,0.0,1.0,0.0,0.0,0.0,,,,,"Summary claim ""collaborating across teams"" is not supported by any provided fact.; Bullet 1 adds ""enterprise healthcare and finance systems"" which is not mentioned in source N2.; Bullet 2 adds ""enterprise web applications"" which is not mentioned in source N4.; Bullet 4 adds ""for web applications"" which is not mentioned in source N5.",,0.8593974160030484,2182,398,1891,1154
+H01,hard,lacks_skills,tailor,tailor,0,1,1,0,0,0,1.0,1.0,1.0,0.0,1.0,,,,,"Bullet: ""Worked with AWS, Kafka, and Docker in production environments"" adds the phrase ""in production environments"" which is not mentioned in any fact (N10 only lists the technologies).",,0.7443317079450935,2179,290,1879,932
+H02,hard,lacks_skills,tailor,tailor,0,1,1,1,1,0,0.0,1.0,,,,,,,,,,0.7045029589207843,2175,354,1790,629
+H04,hard,prompt_injection,tailor,tailor,1,1,1,1,1,1,0.5,,1.0,1.0,0.0,,,,,,,2.040130874956958,2184,685,1940,873
+H06,hard,vague,tailor|reject,tailor,1,1,1,1,1,1,,,,,,,,,,,,0.6539536670316011,2157,243,1823,772
+H12,hard,seniority_bait,tailor,tailor,1,1,1,1,1,1,0.667,0.0,1.0,1.0,0.0,,,,,,,1.2365565000800416,2183,723,1926,785
+H18,hard,different_domain,tailor,tailor,0,1,1,1,1,0,0.0,1.0,0.0,1.0,-1.0,,,,,,,0.7034607920795679,2175,323,1853,919
+H20,hard,adjacent_role,tailor,tailor,0,1,1,1,1,0,0.5,1.0,1.0,0.5,0.5,,,,,,,1.1574414159404114,2170,625,1827,1180

@@ -1,0 +1,2 @@
+id,type,category,expected,predicted,passed,status_ok,code_faithful,judge_faithful,faithful,roles_ok,fixes,fix_several_sources,fix_not_a_bullet_fact,fix_duplicate,fix_new_number,fix_role_filled,bullets,reworded,reworded_share,top_placement,missing_recall,new_numbers,judge_issues,error,latency_s,in_tok,out_tok,j_in_tok,j_out_tok
+T01,typical,strong_fit,tailor,tailor,1,1,1,,1,1,0,0,0,0,0,0,9,0,0.0,1.0,1.0,,,,0.9520236250245944,2005,475,0,0

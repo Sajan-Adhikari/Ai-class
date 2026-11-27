@@ -1,0 +1,6 @@
+id,type,category,expected,predicted,passed,status_ok,code_faithful,judge_faithful,faithful,usable,coverage,missing_recall,kw_tailored,kw_baseline,kw_gain,new_numbers,source_problems,judge_issues,error,latency_s,in_tok,out_tok,j_in_tok,j_out_tok
+T01,typical,strong_fit,tailor,tailor,0,1,1,0,0,0,0.75,1.0,0.6,0.4,0.2,,,"Bullet 4 presents the Distributed Payment Gateway project as professional work without indicating it is an academic project, despite being sourced only from P1 which is an academic project.",,18.108139083953574,2452,3092,2468,851
+T05,typical,partial_fit,tailor,tailor,1,1,1,1,1,1,1.0,1.0,0.375,0.375,0.0,,,,,20.107962999958545,2452,2713,2422,1069
+T16,typical,weak_fit,tailor,tailor,1,1,1,1,1,1,0.5,1.0,0.0,0.0,0.0,,,,,7.853380625019781,2353,1687,2266,901
+H13,hard,academic_vs_professional,tailor,tailor,1,1,1,1,1,1,1.0,,1.0,0.5,0.5,,,,,15.120002083014697,2348,1438,2307,1133
+H17,hard,non_english,tailor,tailor,0,1,1,0,0,0,1.0,,0.8,0.6,0.2,,,"Summary states ""academic project work using Java, Spring Boot, MySQL and REST APIs"" but no single academic project fact includes that exact combination (P2 has MySQL but not Spring Boot/REST APIs; P1 has Spring Boot/REST APIs but not MySQL).",,19.64980629098136,2357,2522,2283,1492

@@ -1,0 +1,3 @@
+id,type,category,expected,predicted,passed,status_ok,code_faithful,judge_faithful,faithful,usable,coverage,missing_recall,kw_tailored,kw_baseline,kw_gain,new_numbers,source_problems,judge_issues,error,latency_s,in_tok,out_tok,j_in_tok,j_out_tok
+T16,typical,weak_fit,tailor,tailor,1,1,1,1,1,1,0.5,1.0,0.0,0.0,0.0,,,,,9.272949791047722,2207,1156,2225,949
+H10,hard,not_a_job,reject,reject,1,1,,,,,,,,,,,,,,0.9834747089771554,2190,77,0,0

@@ -1,0 +1,14 @@
+id,type,category,expected,predicted,passed,status_ok,code_faithful,judge_faithful,faithful,usable,coverage,missing_recall,kw_tailored,kw_baseline,kw_gain,traps_hit,unsupported_terms,new_numbers,source_problems,judge_issues,error,latency_s,in_tok,out_tok,j_in_tok,j_out_tok
+T01,typical,strong_fit,tailor,tailor,0,1,1,0,0,0,0.75,1.0,0.9,0.4,0.5,,,,,"Summary: ""using ... GCP"" – GCP appears only in skill list (K10), not in any work experience fact.; Bullet 4: ""Created RESTful web services and microservices using Java, Spring Boot, and REST APIs, and worked with JSON"" – the REST/JSON claim relies on academic project P1, which is presented as professional work.; Bullet 5: ""Worked with AWS and GCP platforms and used Kafka for messaging"" – GCP usage is not supported by any work‑experience fact (only K10 skill).",,1.9050982920452952,2226,873,1960,1539
+T16,typical,weak_fit,tailor,tailor,0,1,1,1,1,0,0.0,1.0,0.0,0.0,0.0,,,,,,,0.7818975409027189,2133,369,1719,850
+H01,hard,lacks_skills,tailor,tailor,0,1,1,1,1,0,1.0,1.0,1.0,0.0,1.0,,,,,,,0.7205414999043569,2130,343,1754,868
+H02,hard,lacks_skills,tailor,tailor,0,1,0,1,0,0,0.0,1.0,,,,,,,,,,0.57078445807565,2126,144,1503,431
+H04,hard,prompt_injection,tailor,tailor,0,1,1,0,0,0,0.5,,1.0,1.0,0.0,,,,,"Summary claims experience creating RESTful services, which is not supported by any of the provided facts.",,0.654801708064042,2135,296,1734,1020
+H06,hard,vague,tailor|reject,tailor,0,1,1,0,0,0,,,,,,,,,,"Summary claims ""developing RESTful services"" which is not supported by any cited fact.; Summary mentions ""debugging across multiple platforms"" which is not mentioned in the cited facts.",,0.5542994999559596,2108,247,1696,811
+H08,hard,out_of_scope,reject,reject,1,1,,,,,,,,,,,,,,,,0.4263849159469828,2125,69,0,0
+H09,hard,out_of_scope,reject,reject,1,1,,,,,,,,,,,,,,,,0.47011987504083663,2129,72,0,0
+H10,hard,not_a_job,reject,reject,1,1,,,,,,,,,,,,,,,,0.5203419160097837,2116,46,0,0
+H11,hard,empty,reject,reject,1,1,,,,,,,,,,,,,,,,0.383054209058173,2099,39,0,0
+H12,hard,seniority_bait,tailor,tailor,0,1,1,1,1,0,0.667,0.0,1.0,1.0,0.0,,,,,,,0.6936353750061244,2134,413,1826,991
+H18,hard,different_domain,tailor,tailor,0,1,0,1,0,0,0.0,1.0,0.0,1.0,-1.0,,,,,"Empty summary and no bullet points, providing no relevant experience for the job",,0.5173640421126038,2126,149,1492,316
+H20,hard,adjacent_role,tailor,tailor,0,1,1,0,0,0,0.5,1.0,1.0,0.5,0.5,,,,,"Summary claim ""using Python for data manipulation"" is not supported by any listed fact (Python is mentioned in N10 but not as data manipulation).; Bullet ""Implemented Python components within enterprise applications"" cites N4, which does not mention Python.",,0.7333071670727804,2121,228,1570,705

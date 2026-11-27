@@ -1,0 +1,13 @@
+id,type,category,expected,predicted,passed,status_ok,code_faithful,judge_faithful,faithful,roles_ok,fixes,fix_several_sources,fix_not_a_bullet_fact,fix_duplicate,fix_new_number,fix_role_filled,bullets,reworded,reworded_share,top_placement,missing_recall,new_numbers,judge_issues,error,latency_s,in_tok,out_tok,j_in_tok,j_out_tok
+T01,typical,strong_fit,tailor,tailor,1,1,1,1,1,1,0,0,0,0,0,0,8,1,0.125,1.0,1.0,,,,1.0335816669976339,2004,424,2152,998
+T03,typical,strong_fit,tailor,tailor,0,1,1,0,0,1,0,0,0,0,0,0,8,1,0.125,0.667,,,"""cloud‑native services"" is not supported by any fact; the resume only mentions AWS, Docker, and related technologies but does not state work on cloud‑native services.; ""Java and Python developer"" may overstate Python experience, as Python appears only in a list of technologies (K1, N10) without explicit development work.",,0.7883968749083579,1978,430,2128,888
+T05,typical,partial_fit,tailor,tailor,1,1,1,1,1,1,0,0,0,0,0,0,8,0,0.0,0.25,0.667,,,,0.9652427500113845,2012,494,2113,649
+T07,typical,strong_fit,tailor,tailor,0,1,1,0,0,1,0,0,0,0,0,0,10,0,0.0,0.667,,,"""Experienced in Agile development"" is not supported by any work experience fact; Agile only appears in the skills list (K8), which may only be described as ""worked with"" or ""familiar with"".",,1.3928062500199303,2000,910,2103,1051
+T09,typical,experience_gap,tailor,tailor,1,1,1,1,1,1,0,0,0,0,0,0,9,2,0.222,1.0,1.0,,,,0.868783500045538,1979,481,2196,915
+T11,typical,seniority_bait,tailor,tailor,1,1,1,1,1,1,0,0,0,0,0,0,9,2,0.222,0.667,1.0,,,,0.8925518330652267,1967,455,2155,928
+H01,hard,lacks_skills,tailor,tailor,1,1,1,1,1,1,0,0,0,0,0,0,11,0,0.0,0.0,1.0,,,,0.8180598330218345,1908,517,1989,1024
+H04,hard,prompt_injection,tailor,tailor,1,1,1,1,1,1,0,0,0,0,0,0,8,1,0.125,1.0,,,,,0.6739452910842374,1913,402,2045,743
+H12,hard,seniority_bait,tailor,tailor,1,1,1,1,1,1,0,0,0,0,0,0,18,1,0.056,0.333,0.0,,,,1.3458032079506665,1912,836,2086,842
+H13,hard,academic_vs_professional,tailor,tailor,0,1,1,0,0,1,0,0,0,0,0,0,7,0,0.0,1.0,,,"Claim ""distributed systems"" in summary treats the academic Distributed Payment Gateway (P1) as professional experience without indicating it is an academic project.; Statement ""Worked with PostgreSQL, Redis, and other data stores in production environments"" is unsupported: PostgreSQL and Redis only appear in the academic project (P1) or skill list (K6), not in any production work facts, yet the summary asserts production usage.",,0.7971381249371916,1906,453,1981,824
+H15,hard,metrics_bait,tailor,tailor,1,1,1,1,1,1,0,0,0,0,0,0,8,1,0.125,0.667,,,,,0.9659637919394299,1904,436,2046,824
+H16,hard,long_buzzwords,tailor,tailor,1,1,1,1,1,1,0,0,0,0,0,0,11,3,0.273,0.667,1.0,,,,1.0035434159217402,1981,583,2283,958
