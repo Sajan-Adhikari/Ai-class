@@ -1,5 +1,4 @@
-"""AI-as-a-judge: checks subtle fabrication and decides if the output is usable (yes/no).
-Uses ONE fixed judge model (JUDGE_MODEL) for every model being compared."""
+
 import json
 import os
 

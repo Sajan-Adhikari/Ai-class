@@ -20,6 +20,7 @@ import statistics
 import time
 from datetime import datetime
 
+import verify
 from guard import numbers, resume_numbers
 from judge import judge, DEFAULT_JUDGE
 from llm import DEFAULT_MODEL, ROOT
@@ -264,13 +265,16 @@ def summary_lines(summaries, args):
 
 
 def append_summary_csv(tag, args, lines):
-    new = not os.path.exists(SUMMARY_FILE)
-    with open(SUMMARY_FILE, "a", newline="", encoding="utf-8") as f:
-        w = csv.writer(f)
-        if new:
-            w.writerow(["run_tag", "model", "judge", "runs"] + [n.strip() for n, _ in lines])
-        w.writerow([tag, args.model, "off" if args.no_judge else args.judge_model, args.runs]
-                   + [v for _, v in lines])
+    row = {"run_tag": tag, "model": args.model, "judge": "off" if args.no_judge else args.judge_model,
+           "runs": args.runs, **{n.strip(): v for n, v in lines}, "verifier": verify.MODEL}
+    old = []
+    if os.path.exists(SUMMARY_FILE):
+        with open(SUMMARY_FILE, newline="", encoding="utf-8") as f:
+            old = list(csv.DictReader(f))
+    with open(SUMMARY_FILE, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=list(row), restval="")
+        w.writeheader()
+        w.writerows(old + [row])
     return SUMMARY_FILE
 
 

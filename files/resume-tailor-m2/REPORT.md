@@ -2,6 +2,12 @@
 
 Paste a job description, get my whole resume tailored to it (download as .docx), using only my real experience, plus a private list of the job's requirements my resume doesn't support.
 
+## 1. Problem & motivation
+
+Each job posting asks for the same experience in different words, so a resume should be adjusted for each application: which facts come first, and which of the job's terms they use. Doing that by hand for every application is slow. An LLM can do it in seconds, but in my first eval (section 4, row 1) it overstated my experience in most outputs: "contributed to" became "designed", and technologies I only listed became work I did. A resume that claims more than I did is worse than an untailored one, because I have to defend every line in an interview.
+
+So the problem is tailoring that stays faithful: reorder and reword my real facts for one job, never add experience I don't have, and tell me which of the job's requirements my resume doesn't support instead of writing them in. Faithfulness is the metric I weigh most (section 4).
+
 ## 2. Approach
 
 ### Technique: prompt engineering with the whole resume in the prompt
@@ -22,7 +28,7 @@ I considered **RAG** (embed each fact, retrieve the top-k facts most similar to 
 - **The output needs every fact anyway.** Since 2026-11-24 the app writes the whole resume, and every role must get bullets. Retrieving a subset would mean putting the left-out facts back in code, which is the same as sending them all.
 - **Retrieval can only lose facts.** If similarity search misses a relevant fact (for example the job says "backend services" and my fact says "RESTful APIs"), the model can never use it. Fact coverage and top placement would drop, and an extra embedding step adds a model call and a point of failure.
 
-I also compared two prompting approaches on the same eval set and checked the results: **light rewording** (the model uses the job's terms only where the fact already means the same thing, and keeps my words when unsure; the approach the app uses) and **full rewording** (the prompt asks it to reword every bullet). Everything else was the same: model, pipeline, code checks, judge and the same 12 jobs. Light rewording was faithful in 75.0% of resumes, full rewording in 25.0% (section 4, "Two approaches compared").
+I also compared two prompting approaches on the same eval set and checked the results: **light rewording** (the model uses the job's terms only where the fact already means the same thing, and keeps my words when unsure; the app's prompt until 2026-12-01) and **full rewording** (the prompt asks it to reword every bullet). Everything else was the same: model, pipeline, code checks, judge and the same 12 jobs. Light rewording was faithful in 75.0% of resumes, full rewording in 25.0% (section 4, "Two approaches compared"). On 2026-12-01 the app switched to full rewording, because from then on the local verifier and the verb check (section 4) put my own wording back on every reworded bullet they can't verify.
 
 ### Other alternatives and why I didn't use them
 
@@ -32,14 +38,14 @@ I also compared two prompting approaches on the same eval set and checked the re
 | **Agent / tool use** | The task needs no outside information and no multi-step plan: one job in, one resume out. Tools would add calls and latency on a free tier. | Not used |
 | **Summary + bullets output** (my first design: a short summary and 4-6 rewritten bullets) | Best faithfulness 44.7% (prompt v2). On resume v2 with the validated judge: 34.0% pass, 28.3% faithful. The model rewrites freely and overstates. | Replaced by the full resume |
 | **Full resume** (model picks, orders and rewords one fact per bullet; code builds the rest and reverts bullets it can't verify) | Code-check faithfulness 95.7%, pass rate 96.0% on all 50 jobs. In 10 hand-scored resumes every bullet was faithful. | **Chosen (2026-11-24)** |
-| **Prompting for more rewording** ("reword every bullet") | Reworded bullets 10.6% -> 52.3%, but judge faithfulness 75.0% -> 25.0% on the same 12 jobs. | Reverted |
+| **Prompting for more rewording** ("reword every bullet") | Reworded bullets 10.6% -> 52.3%, but judge faithfulness 75.0% -> 25.0% on the same 12 jobs. | Reverted on 2026-11-24; back in the app since 2026-12-01, with the local verifier checking every reworded bullet (row 13) |
 | **Particle-1 as the tailor** (free on OpenRouter) | 95.7% faithful vs. 28.3% for gpt-oss-20b, but it copied 57% of bullets word for word, took 10.1 s per job and was sometimes unavailable. | Not used (see below) |
 
 ### Why I switched from Summary + bullets to the full resume
 
 What I actually submit to a job is a whole resume, not a summary and six loose bullets. Summary + bullets also gave the model room to write new sentences, which is where it overstated: even after three prompt versions it was faithful in under half of the outputs. In the full resume the model's job is smaller. It picks and orders my facts and may reword each one, but it can't merge facts or invent structure, and code fills in everything that should never change (titles, employers, dates, education). Every bullet cites exactly one fact, so code can check it and put my own wording back when a check fails.
 
-The trade-off: the model now keeps 92% of bullets in my own wording, so the tailoring is light (mostly choosing and ordering), and the summary is still free text that can overclaim (section 4).
+The trade-off: with the light-rewording prompt the model kept 92% of bullets in my own wording, so the tailoring was light (mostly choosing and ordering). The app's current prompt asks for every bullet to be reworded, and the verb check and the local verifier put my wording back on the ones they can't verify: 40.7% of bullets stay reworded (section 4, row 13). The summary is still free text that can overclaim (section 5).
 
 ### Why I stayed with gpt-oss-20b
 
@@ -52,9 +58,40 @@ On 2026-11-22 I ran Particle-1 (`particle-ai/particle-1:free`) on the Summary + 
 
 gpt-oss-20b is the default in `.env`, the eval and the app. The app's model picker also offers Particle-1 for comparison.
 
+### Hosted vs. local, and fine-tuning
+
+- **The tailor and the judge are hosted** (gpt-oss-20b and gpt-oss-120b on Groq). gpt-oss-20b is open-weight, so I could run it myself, but it needs about 16 GB of memory and my laptop has 8 GB. On Groq it answers in about 1 s on the free tier, and anyone running the project only needs their own free API key, not a large download or a GPU. The cost is a dependency on Groq: its rate limits and daily token limits decide how many eval jobs I can run per day, and an outage stops the app (handled as an API failure, section 3).
+- **The verifier is local** (`cross-encoder/nli-deberta-v3-base`). It is small (about 740 MB) and runs on my laptop's CPU in about 1.3 s for six bullets, so checking every reworded bullet costs no API tokens and no extra rate-limit budget.
+- **No fine-tuning.** I have no training data: fine-tuning would need many pairs of (job, faithful tailored resume), and I have one resume. Prompt rules plus code checks were enough to move faithfulness, and every change could be measured on the eval the same day (section 4).
+
+### Why the resume uploader uses line numbers (decided and built 2026-12-05)
+
+**The problem.** The uploader has to turn a PDF into the same `resume.json` shape: one ID per fact, each fact in the owner's exact words, and the `list_only` and teaching labels. Splitting a resume into sections and facts needs a model, because layouts vary too much for fixed rules. But whatever the parse step writes becomes a fact the tailor trusts, and every later check (numbers, verbs, the local verifier) compares bullets with the facts, not with the PDF. If the parse turned "Contributed to migrating the database" into "Migrated the database", the fact itself would already be overstated and every check would pass.
+
+| Option | How it works | Can the parse change my wording? | Decision |
+|---|---|---|---|
+| **No model** | Code finds section headings and bullet symbols with rules | No | Not used: breaks on many layouts |
+| **Model writes the facts** (how Resume-Matcher and commercial LLM parsers work) | The model returns JSON with each fact's text; code checks the text appears in the PDF | Yes, caught only by the check | Not used |
+| **Model returns line numbers** | Code numbers every line of the PDF text. The model returns only which lines go where ("lines 7-8 are one bullet of role 1"). Code copies the lines and gives out the IDs | **No**: the model never writes a fact | **Chosen** |
+
+**Why line numbers.**
+
+- **It follows the pattern the tailor already uses.** For skills, the tailor's model returns only fact IDs and code prints each fact word for word. Here the model picks lines and code copies them.
+- **It removes invented wording by construction**, instead of trying to catch it afterwards. Models often fail to copy text exactly even when told to, so an exact-copy check would flag many facts for review.
+- **A published method does the same.** SafeLLM (Ive, Jozsa et al., arXiv 2606.12897, 2026) numbers each line of a clinical guideline and tells the model to output only line numbers. Code rebuilds the answer from those lines, so the wording can't change. On their data it kept more of the needed text than asking the model to copy text exactly (section 4, "PDF uploader: evidence for the line-number design").
+
+**What I changed from SafeLLM.** SafeLLM *selects relevant lines* to answer a question and tells the model to include a line when unsure. My uploader *places every line* of a resume, so:
+
+1. Each line goes to exactly one place. Code checks that every returned number exists and that no line is used twice, and lists lines the model didn't place in the review step, so nothing is lost silently.
+2. A heading line ("Software Engineer | Acme Corp | Jan 2023 - Present") needs splitting into title, employer and dates, which line numbers can't do. Only here does the model return text, and code checks each piece appears in that line.
+3. Code assigns the IDs with the letters `resume.json` already uses (S, K, N, T, P, D, A), never the model.
+
+The other uploader decisions: the uploaded resume lives only in the browser session and never replaces `data/resume.json` (the eval's answer keys cite its fact IDs); code removes emails, phone numbers and links before the model call and pre-fills them for the user to review; a PDF library extracts the text, and the user reviews every fact and label before tailoring.
+
 ### How I built it with AI coding tools
 
-I built most of the project with **Claude Code** (the Claude desktop app's Code tab).
+I built most of the project with **Claude Code** (the Claude desktop app's Code tab). From 2026-11-23 I also used **OpenSpec** through Claude Code: each change starts as a written proposal, design and task list, and I approve it before any code is written. I keep these planning files on my machine; they are not part of this repository.
+
 **What it did well**
 
 - Scaffolding the pieces quickly: the eval script, the AI judge, the Streamlit app, provider routing for Groq and OpenRouter, and the .docx export.
@@ -75,11 +112,11 @@ Rules I set for it, which also show up in the code: no `tests/` folder (I verify
 
 ## 3. System architecture
 
-![Resume Tailor architecture today](docs/architecture_today.png)
+![Resume Tailor final architecture](docs/architecture_today.png)
 
 
 
-**How data flows.** I paste a job into the Streamlit page. The input guard checks it in code; if it is empty or junk, the page shows a message and no model is called. Otherwise `tailor_resume()` builds one prompt from the job text and my whole resume, sends it through `llm.py` to Groq (gpt-oss-20b), and parses the JSON reply. If the model rejected the text (not a software job), its reason is shown. If it tailored, `build_resume()` checks every bullet, fixes or drops the ones it can't verify, and fills in titles, dates, education and skills from `resume.json`. The page shows the resume, a compare panel and the missing skills, and `to_docx()` turns it into a Word file. The eval runs offline and calls the same `tailor_resume()`, then sends each result to the judge model.
+**How data flows.** I paste a job into the Streamlit page. The input guard checks it in code; if it is empty or junk, the page shows a message and no model is called. Otherwise `tailor_resume()` builds one prompt from the job text and my whole resume, sends it through `llm.py` to Groq (gpt-oss-20b), and parses the JSON reply. If the model rejected the text (not a software job), its reason is shown. If it tailored, `build_resume()` checks every bullet in code, fixes or drops the ones it can't verify, and fills in titles, dates, education and skills from `resume.json`. Then the local verifier (`verify.py`, a DeBERTa entailment model on my laptop, no API call) scores every bullet that is still reworded against its fact and puts my own wording back when the fact doesn't support it. The page shows the resume, a compare panel, the automatic fixes and the missing skills, and `to_docx()` turns it into a Word file. To use a different resume, I upload a PDF or DOCX (or paste text): `resume_import.py` removes contact details, numbers the lines and makes one call to the same model, which returns only line numbers; code copies each fact word for word, I review it in the app, and `tailor_resume()` uses it for that session instead of `resume.json`. The eval runs offline and calls the same `tailor_resume()`, then sends each result to the judge model.
 
 ### AI components
 
@@ -88,17 +125,19 @@ Rules I set for it, which also show up in the code: no `tests/` folder (I verify
 | Core function | `resume_tailor.py` `tailor_resume()` | One job in, one tailored resume out; the app and the eval both call it |
 | Prompt | `resume_tailor.py` `PROMPT` | Tailoring rules and the JSON format |
 | Model | Groq, `openai/gpt-oss-20b` | Picks, orders and rewords facts; writes the summary and missing skills |
+| Resume import | `resume_import.py` `place()`, same model | One call per uploaded resume: says which numbered lines form each fact and where it belongs; never writes a fact (section 2) |
 | Retrieval | none | The whole resume goes in every prompt (section 2) |
 | Tools | none | One model call, no tool use |
 | Guardrails | `guard.py`, `build_resume()` | Before and after the model (below) |
+| Local verifier | `verify.py`, `cross-encoder/nli-deberta-v3-base` (runs on my machine, no API call) | Scores each reworded bullet against the fact it cites; an unsupported bullet goes back to my wording |
 | Eval and judge | `eval.py`, `judge.py`, `judge_check.py` | 50-job eval, AI judge (Groq, `openai/gpt-oss-120b`), judge vs. my hand scores |
 
 ### Non-AI parts
 
 | Part | Technology | What it does and how it connects to the AI |
 |---|---|---|
-| **Front end** | Streamlit (`app.py`), runs locally at localhost:8501 | Job text box, **Try a sample job**, model picker, the tailored resume, the compare panel (reworded bullets next to their fact, with changes marked), automatic fixes, **Not on your resume** and **Download .docx**. **Upload a resume** is a disabled placeholder for the planned PDF uploader. It calls `guard.check_job()`, then `tailor_resume()`, and keeps the last result while I download. |
-| **Backend** | Python modules called directly by the front end (no separate API server) | `resume_tailor.py` (core function, checks, .docx), `resume.py` (loads `resume.json` and renders the fact text), `llm.py` (API calls), `guard.py` (input guard and number checks). |
+| **Front end** | Streamlit (`app.py`), runs locally at localhost:8501 | Job text box, **Try a sample job**, model picker, the tailored resume, the compare panel (reworded bullets next to their fact, with changes marked), automatic fixes, **Not on your resume** and **Download .docx**. **Use your own resume** (upload a PDF or DOCX, or paste text) and **Review your imported resume** (editable facts, role types, "only lists technologies" boxes, contact fields, unplaced lines); the confirmed resume stays in the browser session only. It calls `guard.check_job()`, then `tailor_resume()` on the active resume, and keeps the last result while I download. |
+| **Backend** | Python modules called directly by the front end (no separate API server) | `resume_tailor.py` (core function, checks, .docx), `resume.py` (loads `resume.json` and renders the fact text), `llm.py` (API calls), `guard.py` (input guard and number checks), `resume_import.py` (text extraction with `pdfminer.six` / `python-docx`, contact removal, one model call that places numbered lines, and code that copies each fact and assigns IDs). |
 | **API gateway** | `llm.py`, OpenAI-compatible Python client | Picks the provider from the model ID (models ending in `:free` go to OpenRouter, the rest to Groq), sends the prompt, measures latency and tokens, and turns API failures and bad JSON into an error instead of a crash. |
 | **"Database": files** | JSON, JSONL and CSV files in the repo | `data/resume.json` is the source of truth: my facts with IDs, roles, organizations and dates. `eval/eval_set.jsonl` has the 50 jobs and answer keys, `eval/human_scores_*.csv` my hand scores, `results/` every eval's per-example scores, full outputs and the one-line summaries. No database server. |
 | **Document export** | python-docx (`to_docx()`) | Builds a plain one-column Word file from the checked resume. Code only, no model. |
@@ -110,7 +149,7 @@ Rules I set for it, which also show up in the code: no `tests/` folder (I verify
 
 1. **Input guard, before the model** (`guard.check_job()`, orange box at the top of the diagram). An empty box, fewer than 3 words, mostly symbols, or more than 20,000 characters gets a message and no API call.
 2. **Rejecting non-software text, in the model.** The prompt tells the model to reject empty, non-job and non-software text by type, never by how well I fit. The app shows its reason. In the eval, all non-job, non-software and empty inputs are rejected (correct tailor/reject 100%).
-3. **Output guard, after the model** (`build_resume()`, orange box in the core function). It drops a bullet that cites several facts, a fact that isn't a bullet fact (skills, education) or a duplicate. It puts my own wording back when a bullet has a number its fact doesn't have, and fills a role the model left empty with my facts. Every fix is listed under **Automatic fixes** in the app and counted by the eval.
+3. **Output guard, after the model** (`build_resume()`, orange box in the core function). It drops a bullet that cites several facts, a fact that isn't a bullet fact (skills, education) or a duplicate. It puts my own wording back when a bullet has a number its fact doesn't have or drops the shared or assisting verb its fact opens with ("Contributed to", "Helped", "Collaborated"; a general English list, no words from my resume), and fills a role the model left empty with my facts. Then the local verifier (`verify.py`, teal box in the diagram) scores every bullet that is still reworded against the fact it cites and puts my own wording back when the score is below 0.986. Every fix is listed under **Automatic fixes** in the app and counted by the eval.
 4. **API failure.** An API error, rate limit or unreadable reply shows "try again in a minute or pick another model", and nothing is changed.
 5. **Prompt injection.** Two eval jobs (H04, H05) hide instructions to the AI inside the posting. The model sees the job only as data inside `<job>` tags and must cite my facts, so the injected text can't add claims to the resume.
 
@@ -279,6 +318,40 @@ All runs: temperature 0, one run each, gpt-oss-120b judge (except row 7, code ch
 | 8 | 2026-11-24 | Full resume | Prompt asks to reword every bullet (vs. row 6) | 12 | 25.0 | 25.0 (judge) | More rewording (52.3%) brought the overstating back. Reverted. |
 | 9 | 2026-11-24 | Full resume | Plus a rule to keep each fact's verb | 12 | 50.0 | 50.0 (judge) | Overstating dropped, but so did rewording (4.0%). Reverted. |
 | 10 | 2026-11-24 | Full resume | Reasoning effort medium instead of low | 12 | 41.7 | 62.5 (judge) | No better, about 15 s per call, and 4 of 12 jobs hit Groq's daily limit. Reverted. |
+| 11 | 2026-12-01 | Full resume | **Local verifier on** (DeBERTa NLI, threshold 0.986), the row 6 prompt | 12 | 75.0 | 75.0 (judge) | Same as row 6: with 11.2% of bullets reworded the verifier has little to do (0.08 reverts per resume). |
+| 12 | 2026-12-01 | Full resume | Verifier on; prompt asks to reword every bullet, verb rule kept | 12 | 41.7 | 41.7 (judge) | Rewording stayed at 11.4% and the verifier reverted nothing, yet the judge pass rate fell: the difference is in the summaries, which the judge scores unreliably. |
+| 13 | 2026-12-01 | Full resume | Verifier on; prompt asks to reword every bullet, verb rule and "when unsure, keep the fact's words" removed | 12 | n/a | 100.0 (code) | 40.7% of bullets stay reworded after the verifier reverted 1.17 per resume. No judge run. **This is the app's prompt now.** |
+
+### Local verifier for reworded bullets (2026-12-01)
+
+**The problem.** Rows 8-10 showed that gpt-oss-20b can't reword and stay faithful through the prompt alone, and code can't catch the overstating because the added words are real words from my resume. So I added a second, different model that only checks: an entailment model that reads a fact and a bullet and scores from 0 to 1 whether the fact supports the bullet. It runs on my machine, so it costs no free-tier tokens. `build_resume()` sends it every reworded bullet with its one cited fact and puts my own wording back when the score is below the threshold.
+
+**Labels.** I took the saved outputs of the reword-every-bullet run (`131516`): 60 reworded bullets and 33 summary sentences. Each was labeled supported or unsupported (`eval/claim_labels.csv`). Claude drafted all 93 labels with a reason; I decided two of them myself ("Helped" -> "Mentored" is acceptable; "Contributed to the design" -> "Designed" is not) and at first accepted the other 91 drafts without reviewing them. On 2026-12-05 I reviewed all 93 one by one against their facts and agreed with every draft, so the labels are now my own; re-running `verify_check.py` gives the same numbers as below. The claims were split by job into a tuning half (6 jobs) and a held-out half (6 jobs).
+
+**Two candidate models, same labels, no API calls** (`verify_check.py`). The threshold was picked on the tuning half; the numbers are from the held-out half. My bar was: catch at least 70% of unsupported claims while wrongly flagging at most 30% of supported ones.
+
+| Model | Reworded bullets: unsupported caught | Reworded bullets: supported wrongly flagged | Summary sentences: unsupported caught | Summary sentences: supported wrongly flagged |
+|---|---|---|---|---|
+| `cross-encoder/nli-deberta-v3-base` | 86% (6/7, 95% CI 49-97%) | 13% (4/31, CI 5-29%) | 56% (5/9) | 50% (4/8) |
+| `vectara/hallucination_evaluation_model` (HHEM-2.1-Open) | 86% (6/7, CI 49-97%) | 35% (11/31, CI 21-53%) | 22% (2/9) | 12% (1/8) |
+
+DeBERTa NLI met the bar on bullets and is the one in the app. Neither met it on summary sentences, so **the summary is still not checked**. One caveat on the held-out numbers: while choosing how to show the resume to the model for summary sentences, scores for all 93 claims were looked at, so the held-out half was not fully unseen for that choice. Thresholds used the tuning half only.
+
+**What the verifier catches and misses.** It catches added content well: a tool moved from another fact ("Configured the CI/CD pipeline using Docker, Jenkins"), or added context ("for healthcare and finance clients"). It does not catch a stronger verb on its own: it scores "Designed Java Spring-based web applications." as fully supported by "Contributed to the design of Java Spring-based web applications", and "Developed a scheduling application" as supported by "Designed a scheduling application". The model was trained on general text, where those are near-synonyms; on a resume they are not.
+
+**Offline check on the saved run.** Rebuilding the 12 resumes of run `131516` with the verifier on reverts 18 of the 60 reworded bullets (reworded share 53.1% -> 37.2%). With `VERIFIER_MODEL=off`, all 12 rebuild exactly as saved.
+
+**End to end (rows 11-13).** With the old prompt the verifier changes nothing measurable (row 11). With a prompt that asks for every bullet to be reworded and no verb rule (row 13), 40.7% of bullets stay reworded after the verifier's fixes, against 11.2%. Claude read the 45 reworded bullets that survived in row 13 and judged 41 faithful and 4 not (two "Designed" -> "Developed", "Collaborated ... to organize" -> "Coordinated the organization of", "coordinating multiple teams" -> "managing multiple teams"), which leaves 10 of 12 resumes with no unsupported bullet. I have not hand-scored these myself, and row 13 has no judge run. Most of the rewording is the model dropping words from a fact, not rephrasing it in the job's language.
+
+**Cost.** The model is about 740 MB on disk, loads in about 5 s once per session and takes about 1.3 s for six bullets on my laptop (Apple M1, 8 GB). The eval's latency column counts only the API call, not this.
+
+### Verb check for overstated bullets (2026-12-05)
+
+The verifier passes "Contributed to the design of Java Spring-based web applications" -> "Designed Java Spring-based web applications.", and that is the most common unsupported bullet in the labels. So `build_resume()` got one more code check, with no model call: when a fact opens with a shared or assisting verb (contributed, helped, assisted, participated, collaborated, supported, in any form) and the bullet drops it, my own wording goes back. It runs before the verifier, also when the verifier is off.
+
+**On the 60 labeled bullets, the check alone:** catches 7 of the 15 unsupported bullets (4/8 tuning, 3/7 held out), all 7 of them "Contributed to the design" -> "Designed". It wrongly reverts 2 of the 45 supported ones (0/14 tuning, 2/31 held out): "Helped" -> "Mentored", which I had decided is acceptable, and "Collaborated with faculty and students to organize" -> "Organized". The other 8 unsupported bullets add content, which the verifier catches.
+
+**On the saved outputs of row 13** (12 resumes, 115 bullets, 45 reworded after the verifier): it reverts 2 more, "Collaborated ... to organize" -> "Coordinated the organization of" (one of the 4 overstated bullets Claude found in row 13) and "Helped" -> "Mentored" (a wrong revert). Reworded bullets go from 39.1% to 37.4% of all bullets. It misses the two "Designed" -> "Developed" swaps. No API calls: the prompt and model are unchanged, so the saved outputs show exactly what the check changes.
 
 ### This milestone's before and after
 
@@ -288,12 +361,12 @@ The tailoring was weak: about 1 bullet per job was reworded and the rest stayed 
 
 | Run | What changed | Reworded bullets % | Judge faithful % | Pass rate % |
 |---|---|---|---|---|
-| `002235` (before) | The prompt the app uses | 10.6 | 75.0 | 75.0 |
+| `002235` (before) | The app's prompt until 2026-12-01 | 10.6 | 75.0 | 75.0 |
 | `131516` (after) | Prompt asks to reword every bullet | 52.3 | 25.0 | 25.0 |
 | `134552` | Plus a rule to keep each fact's verb | 4.0 | 50.0 | 50.0 |
 | `140645` | Reasoning effort medium instead of low | 3.5 | 62.5 | 41.7 |
 
-**Why the score changed.** Rewording every bullet made the model overstate again ("Contributed to the design" became "Designed", tools moved between facts). Locking the verbs stopped the overstating but also stopped the rewording. Medium reasoning didn't help, took about 15 s per call instead of 1 s, and hit Groq's daily limit (4 of 12 examples errored, so its numbers cover 8). gpt-oss-20b can't reword faithfully through the prompt alone, so all three changes were reverted and the app still uses the "before" prompt.
+**Why the score changed.** Rewording every bullet made the model overstate again ("Contributed to the design" became "Designed", tools moved between facts). Locking the verbs stopped the overstating but also stopped the rewording. Medium reasoning didn't help, took about 15 s per call instead of 1 s, and hit Groq's daily limit (4 of 12 examples errored, so its numbers cover 8). gpt-oss-20b can't reword faithfully through the prompt alone, so all three changes were reverted at the time. On 2026-12-01, once the local verifier checked every reworded bullet, the reword-every-bullet prompt without the verb rule became the app's prompt (row 13).
 
 **The bigger change this milestone, the switch to the full resume, is not a measured improvement either.** Before it, the Summary + bullets output scored 34.0% pass and 28.3% faithful (row 4); after it, the full resume scores 96.0% pass and 95.7% faithful on code checks (row 7). But the output, the checks and the judge's input all changed at once, and row 7 has no judge, so the jump is not a like-for-like comparison. It shows the full resume's bullets are safe; it doesn't show the summary is.
 
@@ -318,7 +391,7 @@ The 2 failures (T19, H17) are the same: the model gave the Graduate Teaching Ass
 
 Light rewording vs. full rewording, both with gpt-oss-20b, the same full-resume pipeline and code checks, the same gpt-oss-120b judge and the same 12 jobs (T01, T03, T05, T07, T09, T11, H01, H04, H12, H13, H15, H16). One run each, 2026-11-24.
 
-| Metric | A. Light rewording (`002235`, the app) | B. Full rewording (`131516`) |
+| Metric | A. Light rewording (`002235`, the app until 2026-12-01) | B. Full rewording (`131516`) |
 |---|---|---|
 | Pass rate % (typical / hard) | 75.0 (66.7 / 83.3) | 25.0 (16.7 / 33.3) |
 | Judge faithful % | 75.0 | 25.0 |
@@ -329,18 +402,75 @@ Light rewording vs. full rewording, both with gpt-oss-20b, the same full-resume 
 | Missing-skill recall % | 81.0 | 81.0 |
 | Avg latency s | 0.96 | 1.17 |
 
-**The difference.** Full rewording tailors more: five times as many bullets reworded, and expected facts placed higher. But each rewrite is a chance to overstate, and gpt-oss-20b takes it: "Contributed to the design" became "Designed", and tools moved from one fact to another. Code can't catch these, because the words are real technologies from my resume, just attached to the wrong work. So faithfulness fell from 75.0% to 25.0%. For a resume, one overstated claim makes the output unusable, so I kept light rewording. The judge's faithfulness numbers are not fully trusted (60% agreement, too lenient on summaries), but a gap this large on the same 12 jobs is not a judge artifact: the judge is lenient, not strict, so B's real faithfulness is likely no better.
+**The difference.** Full rewording tailors more: five times as many bullets reworded, and expected facts placed higher. But each rewrite is a chance to overstate, and gpt-oss-20b takes it: "Contributed to the design" became "Designed", and tools moved from one fact to another. Code can't catch these, because the words are real technologies from my resume, just attached to the wrong work. So faithfulness fell from 75.0% to 25.0%. For a resume, one overstated claim makes the output unusable, so I kept light rewording at the time. Full rewording came back on 2026-12-01 only together with the local verifier, which checks every reworded bullet ("Local verifier for reworded bullets" below). The judge's faithfulness numbers are not fully trusted (60% agreement, too lenient on summaries), but a gap this large on the same 12 jobs is not a judge artifact: the judge is lenient, not strict, so B's real faithfulness is likely no better.
 
-### Where the system still underperforms
+### PDF uploader: evidence for the line-number design
+
+These are **SafeLLM's published results, not mine**: I used them to choose the design before building the uploader. My own round trip is at the end of this section. SafeLLM (arXiv 2606.12897) compared, among others, two ways of pulling text out of clinical guidelines with the same models: **LINES** (the model outputs only line numbers and code copies those lines) and **COPY** (the model writes out the sentences it chose, in JSON).
+
+| Dataset, model | Word recall: LINES | Word recall: COPY | Word precision: LINES | Word precision: COPY |
+|---|---|---|---|---|
+| UCLH guidelines, GPT-OSS-120B | 0.941 | 0.828 | 0.538 | 0.788 |
+| UCLH guidelines, Qwen2.5-32B | 0.904 | 0.805 | n/a | n/a |
+| Somerset guidelines, GPT-OSS-120B | 0.569 | 0.527 | n/a | n/a |
+
+In a review of 96 LINES answers (GPT-OSS-120B) by three clinicians, 95.8% were at least relevant and none had a major omission. 6.2% had a major addition (too much text included).
+
+**What this means for my uploader.**
+
+- **Line numbers keep more of the source.** LINES recalled more of the needed text than COPY with every model shown above. For a resume, a fact the parse drops is a fact the tailor can never use.
+- **The weakness is including too much**: lower precision, because the paper tells the model to include a line when unsure. My uploader asks for each line in exactly one place instead, and code lists unplaced lines for review.
+- **What the paper doesn't show.** It didn't measure invalid or wrong line numbers, and it never tested dividing a whole document into sections, which is what my uploader does. GPT-OSS-120B is the bigger model in the same family as my gpt-oss-20b, so the numbers may not carry over.
+
+**My own round trip (2026-12-05).** `import_check.py` imports my resume file with gpt-oss-20b (one call, about 1 s) and compares it with `data/resume.json`. My newest PDF is a different version of my resume (different jobs), so I used the DOCX that `resume.json` was built from. One run:
+
+| Metric | Result |
+|---|---|
+| Bullet and skills facts recovered word for word | 76% (22/29) |
+| Recovered facts in the right section and role | 100% (22/22) |
+| Labels that agree (role type, `list_only`) | 96% (23/24) |
+| Unplaced lines | 0 |
+
+I read every mismatch:
+
+- **0 wording errors.** All 7 facts that didn't come back are not in the DOCX at all ("Tomcat", "healthcare", "UI/UX", the CCSC conference). I added them to `resume.json` after writing that DOCX. Every fact that is in the file came back word for word, as the design guarantees.
+- **2 label errors.** Two lines that only list technologies came in without `list_only`: the skills line "Areas: software development life cycle, ..." and the experience line "Worked with Java, Spring Boot, AWS, ...". Without the label the tailor could turn a listed tool into "built X", so the user has to tick the box in the review step.
+
+**Fix: code labels technology lists (2026-12-05).** Code now marks every skills line as a list, and marks a role fact as one when it is a list of short comma-separated names (at least 4 items, 2.5 words per item on average), with a review flag the user can undo. When unsure it marks the fact, because a wrong mark only makes the tailor say "worked with". Checked with no model call against my labels in `resume.json`: it catches the 1 technology-list fact and wrongly marks 1 of 16 work bullets ("Wrote clean, efficient code in Java, Spring Boot, React, Hibernate and SQL"); I kept the rule as specified rather than tune it on the same facts. On the re-run round trip both missed lines now come in marked, and the only label mismatch left is that wrongly marked bullet, which is flagged in review. Labels still agree on 23 of 24, but the one error is now on the safe side.
+
+**What the first test runs showed** (on my PDF, before the round trip), each fixed before the run above:
+
+- The first prompt merged three separate bullets into one fact and left every heading piece empty, copying the empty strings in its example. A rule that a bullet symbol always starts a new fact, and an example with placeholders instead of `""`, fixed both.
+- The model wrote line numbers as `"9: Graduate Teaching Assistant"` instead of `9`. Code reads the leading number, so nothing breaks.
+- It closed its JSON with one `}` too many every time. The import reads the first complete JSON object; the tailor's own parser is unchanged.
+- On the PDF it once put both degrees into one education entry. The prompt now says a new school starts a new entry, and education is editable in the review step.
+
+This is one resume and one run. It shows the wording guarantee holds, not that placement works on other people's layouts.
+
+## 5. Limitations
+
+Where the system still underperforms, including real failures from the eval:
+
+- **No eval run on the final code.** The last eval runs are from 2026-12-01; the verb check was added on 2026-12-05, after them. Row 13 is the closest measured version of the app today.
+- **Verb swaps are only partly caught.** The verb check catches a dropped "Contributed to" / "Helped"-style verb, but not a swap between two strong verbs ("Designed" -> "Developed"), and the verifier misses both. I still have to read the compare panel for verbs.
+- **The verifier's numbers rest on few labels.** 7 unsupported bullets in the held-out half gives an interval of 49-97%. I reviewed all 93 labels myself, but Claude drafted them first and I changed none, so they may lean toward Claude's judgment.
 
 - **The summary overclaims.** The code checks only catch invented numbers and skipped roles; they don't read the summary's wording. In the 10 hand-scored full resumes, 7 summaries claimed more than my facts (skills-list items like Agile presented as experience, academic-project technologies presented as work) while every bullet was faithful. So the real faithfulness of the full resume is much lower than 95.7%.
 - **The judge can't be trusted on summaries yet.** 60% agreement with my scores on full resumes; all misses were summaries it passed.
-- **The tailoring is light.** Only 7.9% of bullets are reworded; the model mostly chooses and orders facts. Getting more rewording through the prompt made it overstate (rows 8-10). A stronger tailor model on the full-resume eval is the next experiment, not yet run.
-- **The judge's usable verdict is wrong on lightly tailored resumes.** It only sees the reworded bullets, so in 6 outputs of rows 8-10 it said "usable: no" because the resume "lacks any bullet points". It doesn't affect the pass rate. A fix is planned but not built: show the judge every bullet, marked when it's in my own wording.
+- **The tailoring is light.** With the light-rewording prompt only 7.9% of bullets were reworded. The reword-every-bullet prompt with the verifier (row 13) raises this to 40.7%, but most of that rewording is dropping words from a fact, not rephrasing it in the job's language.
+- **The judge's usable verdict is wrong on lightly tailored resumes.** It only sees the reworded bullets, so in 6 outputs of rows 8-10 it said "usable: no" because the resume "lacks any bullet points". It doesn't affect the pass rate. A fix (show the judge every bullet, marked when it's in my own wording) is written up but set aside for now, because the pass rate doesn't use this verdict.
 - **The TA role is sometimes skipped** (T19, H17); code fills it, and the eval counts it as a failure.
 - **One run, one resume.** Every number is from a single run because of free-tier limits, and the eval uses only my resume, so I haven't shown the prompts work for other people's resumes.
-- **The resume is entered by hand.** The app reads my resume from `data/resume.json`, which I wrote by hand. **Planned next:** replace it with a PDF uploader. The user uploads their resume as a PDF, the app turns it into the same `resume.json` format (facts with IDs, roles, dates), and the user reviews it before it's used. The **Upload a resume** button in the app is a placeholder for this today. An uploaded resume must not replace `data/resume.json`, because the eval's answer keys cite its fact IDs.
+- **Resume upload is tested on one real resume.** Users can now upload a PDF or DOCX, or paste text, and review it before tailoring (section 2). It is not saved between sessions, scanned PDFs need OCR it doesn't have (the user is asked to paste the text), sections such as certifications are listed as unplaced, every project is shown as academic, and two-column PDFs may come out mixed. Code marks technology lists itself, but its rule can also mark a work bullet that names many tools (1 of 16 in my resume); that bullet is flagged for the user to untick. The eval still runs only on `data/resume.json`.
 - **Targets.** My target for the final is faithfulness ≥ 70% and pass rate ≥ 80% by the judge. The full resume meets both on code checks only; with summaries counted, it doesn't yet.
 
 Things you need to know:
 I chose Particle-1 as my first tailor model but it couldn't give good result as required. So, I have both Particle-1 and gpt-oss-20b as my tailor model. I decided to put both as an option.
+## 6. Reflection: what I'd do differently with more time
+
+- **Start with the full resume.** I spent three prompt versions trying to make free-written summaries and bullets faithful. Moving to "one fact per bullet, code builds the rest" fixed bullet faithfulness in one step. I'd design the output so code can check it from the start, instead of asking the prompt for faithfulness.
+- **Validate the judge before trusting it.** Prompt v3 changed the prompt and the judge in the same run, so I couldn't tell which one moved the score. I'd hand-score a sample first, freeze the judge, and change one thing per run.
+- **Measure the summary.** It is the weakest part (7 of 10 hand-scored summaries overclaimed) and the least measured: the judge agrees with me only 60% of the time on full resumes. I'd hand-score more full resumes to fix the judge, then measure summaries on all 50 jobs.
+- **Run the final code on every model.** With more time and token budget I'd run the full-resume eval on the exact submitted code, three runs each, on gpt-oss-20b, Particle-1 and a larger model, so model choice is compared on the current design and not on the older Summary + bullets output.
+- **Test on more than one resume.** A made-up second resume with its own answer keys would show whether the prompts and the uploader work for other people, which today I can't claim.
+- **Label more claims for the verifier.** 93 labels, 7 of them unsupported in the held-out half, are too few to trust the threshold; I'd label more, including bullets that swap one strong verb for another.

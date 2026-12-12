@@ -9,11 +9,13 @@ It calls the same tailor_resume() function eval.py measures, so the eval scores 
 import json
 import os
 
+import pandas as pd
 import streamlit as st
 
 from guard import check_job
 from llm import DEFAULT_MODEL, ROOT
 from resume import all_facts, load_data
+from resume_import import assign_ids, build_data, place, prepare, read_file
 from resume_tailor import compare_bullet, tailor_resume, to_docx
 
 # The chosen model (TAILOR_MODEL) first, so the app runs what the eval measures; Particle-1 to compare.
@@ -25,9 +27,8 @@ st.set_page_config(page_title="Resume Tailor", page_icon="📄", layout="wide")
 
 
 @st.cache_data
-def resume_bits():
-    data = load_data()
-    return data, all_facts(data)
+def default_resume():
+    return load_data()
 
 
 @st.cache_data
@@ -42,23 +43,140 @@ def label(fact):
     return SECTION.get(fact["section"], fact["section"])
 
 
-data, facts = resume_bits()
+def import_resume(upload, pasted):
+    """Upload or pasted text -> a draft for the review step. Returns a message on failure."""
+    try:
+        text = read_file(upload.name, upload.getvalue()) if upload else pasted
+    except Exception as e:
+        return f"That file could not be read ({type(e).__name__}). Try another file or paste the text."
+    lines, contact, problem = prepare(text)
+    if problem:
+        return problem
+    with st.spinner("Reading your resume..."):
+        meta, placement = place(lines)
+    if meta["error"]:
+        return "The model didn't return a usable answer. Please try again in a minute."
+    data, review = build_data(lines, placement, contact)
+    st.session_state.draft = {"data": data, "review": review}
+    return None
+
+
+def switch_resume(new):
+    st.session_state.pop("last", None)
+    st.session_state.pop("draft", None)
+    if new is None:
+        st.session_state.pop("resume", None)
+    else:
+        st.session_state.resume = new
+
+
+data = st.session_state.get("resume") or default_resume()
+facts = all_facts(data)
 
 # ---------------------------------------------------------------- sidebar
 with st.sidebar:
     st.header("Your resume")
-    st.write(f"**{data['contact']['name']}**, resume v{data.get('version', 1)}: {len(facts)} facts")
+    st.write(f"**{data['contact']['name']}**: {len(facts)} facts")
+    if "resume" in st.session_state:
+        st.caption("Your imported resume, for this session only.")
+        st.button("Back to the default resume", on_click=switch_resume, args=(None,))
+    else:
+        st.caption(f"The default resume (data/resume.json, v{data.get('version', 1)}).")
     with st.expander("See all facts"):
         for fid, f in facts.items():
             st.markdown(f"`{fid}` *{label(f)}*: {f['text']}")
-    st.file_uploader("Upload a resume (PDF or DOCX)", disabled=True,
-                     help="Coming later. For now the app uses data/resume.json.")
+    with st.expander("Use your own resume", expanded="resume" not in st.session_state):
+        upload = st.file_uploader("Upload a resume (PDF or DOCX)", type=["pdf", "docx"])
+        pasted = st.text_area("Or paste your resume text", height=120)
+        if st.button("Import"):
+            message = import_resume(upload, pasted)
+            if message:
+                st.warning(message)
+        st.caption("Your email, phone and links are removed before the model sees the text. "
+                   "Nothing is saved: the resume is gone when you reload the page.")
     st.divider()
     model = st.selectbox("Model", MODELS, help="The eval measures each model on the same 50 jobs.")
+
+# ---------------------------------------------------------------- review an imported resume
+def fact_editor(items, key, list_col=False):
+    cols = {"text": st.column_config.TextColumn("Fact (your words)", width="large")}
+    if list_col:
+        cols["list_only"] = st.column_config.CheckboxColumn("Only lists technologies")
+    rows = [{"text": f["text"], **({"list_only": bool(f.get("list_only"))} if list_col else {})} for f in items]
+    frame = pd.DataFrame(rows, columns=list(cols)).astype({"text": str, **({"list_only": bool} if list_col else {})})
+    edited = st.data_editor(frame, key=key, num_rows="dynamic",
+                            column_config=cols, hide_index=True, use_container_width=True)
+    out = []
+    for r in edited.to_dict("records"):
+        if isinstance(r.get("text"), str) and r["text"].strip():
+            out.append({"text": r["text"].strip(), **({"list_only": True} if r.get("list_only") is True else {})})
+    return out
+
+
+def review_step(draft):
+    d, review = draft["data"], draft["review"]
+    st.header("Review your imported resume")
+    st.caption("Every fact below is copied word for word from your file. Fix anything that is wrong, "
+               "then click **Use this resume**. Until then, Tailor uses the resume in the sidebar.")
+    for flag in review["flags"]:
+        st.warning(flag)
+    if review["unplaced"]:
+        with st.expander(f"{len(review['unplaced'])} lines were not placed anywhere"):
+            st.caption("Add any that belong to your resume to the right table below.")
+            for n, text in review["unplaced"]:
+                st.markdown(f"- {text}")
+    with st.form("review"):
+        st.subheader("Contact")
+        c = d["contact"]
+        cols = st.columns(4)
+        contact = {k: cols[i].text_input(k.capitalize(), c.get(k, ""))
+                   for i, k in enumerate(("name", "email", "phone", "links"))}
+        st.subheader("Summary")
+        summary = fact_editor(d["summary"], "rv_summary")
+        st.subheader("Skills")
+        skills = fact_editor(d["skills"], "rv_skills", list_col=True)
+        st.subheader("Experience")
+        experience = []
+        for i, e in enumerate(d["experience"]):
+            cols = st.columns([3, 3, 2, 1, 1, 2])
+            entry = {k: cols[j].text_input(k.capitalize(), e.get(k, ""), key=f"rv_e{i}_{k}")
+                     for j, k in enumerate(("position", "organization", "location", "start", "end"))}
+            entry["type"] = cols[5].selectbox("Type", ["work", "teaching"], key=f"rv_e{i}_type",
+                                              index=1 if e["type"] == "teaching" else 0)
+            entry["facts"] = fact_editor(e["facts"], f"rv_e{i}_facts", list_col=True)
+            experience.append(entry)
+        st.subheader("Projects")
+        st.caption("Projects are shown as academic projects.")
+        projects = [{"type": "academic", "name": st.text_input("Project", p["name"], key=f"rv_p{i}"),
+                     "facts": fact_editor(p["facts"], f"rv_p{i}_facts")} for i, p in enumerate(d["projects"])]
+        st.subheader("Education")
+        education = []
+        for i, ed in enumerate(d["education"]):
+            cols = st.columns([3, 3, 2, 2, 1])
+            entry = {k: cols[j].text_input(k.capitalize(), ed.get(k, ""), key=f"rv_d{i}_{k}")
+                     for j, k in enumerate(("degree", "institution", "location", "end", "gpa"))}
+            text = st.text_input("As written", ed["facts"][0]["text"] if ed["facts"] else "", key=f"rv_d{i}_text")
+            entry["facts"] = [{"text": text}] if text.strip() else []
+            education.append(entry)
+        st.subheader("Activities")
+        activities = fact_editor(d["activities"], "rv_activities")
+        if st.form_submit_button("Use this resume", type="primary"):
+            switch_resume(assign_ids({"version": 1, "contact": {k: v for k, v in contact.items() if v},
+                                      "summary": summary, "skills": skills, "experience": experience,
+                                      "projects": projects, "education": education, "activities": activities}))
+            st.rerun()
+    if st.button("Discard the import"):
+        st.session_state.pop("draft", None)
+        st.rerun()
+    st.divider()
+
 
 # ---------------------------------------------------------------- input
 st.title("Resume Tailor")
 st.caption("Tailors your resume to one job, using only facts from your resume.")
+
+if "draft" in st.session_state:
+    review_step(st.session_state.draft)
 
 if "job" not in st.session_state:
     st.session_state.job = ""
@@ -131,7 +249,7 @@ with left:
         st.markdown(f"**{lab}:** {items}" if lab else items)
     st.markdown("#### Experience")
     for e in doc["experience"]:
-        st.markdown(f"**{e['position']}, {e['organization']}** · {e['location']} · {e['dates']}")
+        st.markdown(" · ".join([f"**{e['position']}, {e['organization']}**"] + [x for x in (e["location"], e["dates"]) if x]))
         st.markdown("\n".join(f"- {b['text']}{tag(b['source'])}" for b in e["bullets"]),
                     unsafe_allow_html=True)
     if doc["projects"]:
@@ -154,7 +272,7 @@ with right:
                        mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document")
     if doc["notes"]:
         st.subheader("Automatic fixes")
-        st.caption("Bullets the code checks dropped or put back to your own wording.")
+        st.caption("Bullets the code checks or the wording check dropped or put back to your own wording.")
         for n in doc["notes"]:
             st.markdown(f"- {n}")
     all_bullets = [(b, None) for e in doc["experience"] for b in e["bullets"]] + \

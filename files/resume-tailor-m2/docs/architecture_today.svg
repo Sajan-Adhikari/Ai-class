@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1700" height="1250" viewBox="0 0 1700 1250">
+<defs><marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#4a4a4a"/></marker></defs>
+<rect width="1700" height="1250" fill="#ffffff"/>
+<text x="40" y="48" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="30" font-weight="bold" fill="#111" text-anchor="start">Resume Tailor: final architecture</text>
+<text x="40" y="78" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="normal" fill="#555" text-anchor="start">One tailoring call per job. No retrieval and no tools: the whole resume is in every prompt.</text>
+<rect x="1010" y="24" width="26" height="20" rx="5" fill="#EAF1FB" stroke="#3B6FB6" stroke-width="2"/>
+<text x="1046" y="39" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#333" text-anchor="start">app and plain code</text>
+<rect x="1230" y="24" width="26" height="20" rx="5" fill="#FDF0E3" stroke="#D9822B" stroke-width="2"/>
+<text x="1266" y="39" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#333" text-anchor="start">guardrail (code)</text>
+<rect x="1450" y="24" width="26" height="20" rx="5" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+<text x="1486" y="39" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#333" text-anchor="start">prompt and model call</text>
+<rect x="1010" y="58" width="26" height="20" rx="5" fill="#F1ECF9" stroke="#6A4FB3" stroke-width="2"/>
+<text x="1046" y="73" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#333" text-anchor="start">hosted model (API)</text>
+<rect x="1230" y="58" width="26" height="20" rx="5" fill="#DDF3F3" stroke="#00838F" stroke-width="2"/>
+<text x="1266" y="73" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#333" text-anchor="start">local model (this laptop)</text>
+<rect x="30" y="170" width="120" height="70" rx="10" fill="#EAF1FB" stroke="#3B6FB6" stroke-width="2"/>
+<text x="90.0" y="200" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#222" text-anchor="middle">User</text>
+<rect x="240" y="130" width="400" height="150" rx="10" fill="#EAF1FB" stroke="#3B6FB6" stroke-width="2"/>
+<text x="440.0" y="160" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#222" text-anchor="middle">Streamlit app (app.py)</text>
+<text x="440.0" y="186" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#333" text-anchor="middle">runs locally at localhost:8501</text>
+<text x="440.0" y="206" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#333" text-anchor="middle">job box · Try a sample job · model picker</text>
+<text x="440.0" y="226" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#333" text-anchor="middle">tailored resume · compare panel</text>
+<text x="440.0" y="246" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#333" text-anchor="middle">Automatic fixes · Not on your resume · .docx</text>
+<rect x="720" y="130" width="380" height="150" rx="10" fill="#FDF0E3" stroke="#D9822B" stroke-width="2"/>
+<text x="910.0" y="160" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#222" text-anchor="middle">Input guard: guard.check_job()</text>
+<text x="910.0" y="186" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#333" text-anchor="middle">plain code, before any model call</text>
+<text x="910.0" y="206" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#333" text-anchor="middle">empty · under 3 words · mostly symbols</text>
+<text x="910.0" y="226" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#333" text-anchor="middle">or over 20,000 characters</text>
+<text x="910.0" y="246" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#333" text-anchor="middle">→ message, no API call</text>
+<polyline points="150,192 238,192" fill="none" stroke="#4a4a4a" stroke-width="2" marker-end="url(#head)"/>
+<text x="194" y="184" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#444" text-anchor="middle">job, resume</text>
+<polyline points="240,222 152,222" fill="none" stroke="#4a4a4a" stroke-width="2" marker-end="url(#head)"/>
+<text x="194" y="240" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#444" text-anchor="middle">.docx</text>
+<polyline points="640,180 718,180" fill="none" stroke="#4a4a4a" stroke-width="2" marker-end="url(#head)"/>
+<text x="679" y="172" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#444" text-anchor="middle">job text</text>
+<polyline points="720,235 642,235" fill="none" stroke="#4a4a4a" stroke-width="2" marker-end="url(#head)"/>
+<text x="681" y="254" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#444" text-anchor="middle">message</text>
+<rect x="300" y="320" width="1360" height="380" rx="14" fill="none" stroke="#8a8a8a" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="320" y="346" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#444" text-anchor="start"></text>
+<text x="650" y="346" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#444" text-anchor="start">resume_tailor.py  ·  tailor_resume(job, model, resume)</text>
+<text x="1085" y="346" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#666" text-anchor="start">the app and the eval call this same function</text>
+<rect x="330" y="380" width="290" height="230" rx="10" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+<text x="475.0" y="410" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#222" text-anchor="middle">Prompt builder</text>
+<text x="475.0" y="436" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">PROMPT: rules + JSON format</text>
+<text x="475.0" y="456" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">+ job text inside &lt;job&gt; tags</text>
+<text x="475.0" y="476" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">+ whole resume as ID-tagged</text>
+<text x="475.0" y="496" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">facts (resume.py render_text)</text>
+<text x="475.0" y="516" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">resume = data/resume.json</text>
+<text x="475.0" y="536" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">or your uploaded resume</text>
+<text x="475.0" y="556" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">no retrieval: every fact, every time</text>
+<rect x="660" y="380" width="290" height="230" rx="10" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+<text x="805.0" y="410" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#222" text-anchor="middle">LLM call: llm.py ask_json()</text>
+<text x="805.0" y="436" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">provider picked from the model ID</text>
+<text x="805.0" y="456" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">temperature 0 · up to 8,000 tokens</text>
+<text x="805.0" y="476" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">reasoning effort low</text>
+<text x="805.0" y="496" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">JSON back: summary, bullets with</text>
+<text x="805.0" y="516" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">fact IDs, skills, missing skills</text>
+<text x="805.0" y="536" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">or reject + reason (shown in app)</text>
+<rect x="990" y="380" width="320" height="230" rx="10" fill="#FDF0E3" stroke="#D9822B" stroke-width="2"/>
+<text x="1150.0" y="410" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#222" text-anchor="middle">Output guard: build_resume()</text>
+<text x="1150.0" y="436" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">plain code, checks every bullet</text>
+<text x="1150.0" y="456" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">several facts · not a bullet fact ·</text>
+<text x="1150.0" y="476" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">duplicate → bullet dropped</text>
+<text x="1150.0" y="496" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">number not in its fact → my wording</text>
+<text x="1150.0" y="516" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">drops &quot;Contributed to&quot; / &quot;Helped&quot;</text>
+<text x="1150.0" y="536" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">→ my wording</text>
+<text x="1150.0" y="556" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">empty role → filled from my facts</text>
+<text x="1150.0" y="576" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">adds titles, dates, education, skills</text>
+<rect x="1350" y="380" width="290" height="230" rx="10" fill="#DDF3F3" stroke="#00838F" stroke-width="3"/>
+<rect x="1441.0" y="367" width="108" height="24" rx="12" fill="#00838F"/>
+<text x="1495.0" y="384" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="12" font-weight="bold" fill="#fff" text-anchor="middle">LOCAL MODEL</text>
+<text x="1495.0" y="416" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#222" text-anchor="middle">Local verifier: verify.py</text>
+<text x="1495.0" y="442" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">cross-encoder/nli-deberta-v3-base</text>
+<text x="1495.0" y="462" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">runs on this laptop: no API call,</text>
+<text x="1495.0" y="482" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">no tokens</text>
+<text x="1495.0" y="502" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">scores each reworded bullet</text>
+<text x="1495.0" y="522" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">against the one fact it cites</text>
+<text x="1495.0" y="542" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">below 0.986 → my original wording</text>
+<rect x="1350" y="632" width="290" height="52" rx="10" fill="#EAF1FB" stroke="#3B6FB6" stroke-width="2"/>
+<text x="1495.0" y="662" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#222" text-anchor="middle">to_docx(): Word file, code only</text>
+<polyline points="620,495 658,495" fill="none" stroke="#4a4a4a" stroke-width="2" marker-end="url(#head)"/>
+<polyline points="950,495 988,495" fill="none" stroke="#4a4a4a" stroke-width="2" marker-end="url(#head)"/>
+<text x="969" y="487" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#444" text-anchor="middle">JSON</text>
+<polyline points="1310,495 1348,495" fill="none" stroke="#4a4a4a" stroke-width="2" marker-end="url(#head)"/>
+<polyline points="1495,610 1495,630" fill="none" stroke="#4a4a4a" stroke-width="2" marker-end="url(#head)"/>
+<polyline points="900,280 900,300 590,300 590,378" fill="none" stroke="#4a4a4a" stroke-width="2" marker-end="url(#head)"/>
+<text x="745" y="293" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#444" text-anchor="middle">job text (if it passes)</text>
+<polyline points="1495,380 1495,108 440,108 440,128" fill="none" stroke="#4a4a4a" stroke-width="2" marker-end="url(#head)"/>
+<text x="1510" y="170" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#444" text-anchor="start">tailored resume,</text>
+<text x="1510" y="187" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#444" text-anchor="start">automatic fixes,</text>
+<text x="1510" y="204" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#444" text-anchor="start">missing skills</text>
+<text x="1510" y="221" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#444" text-anchor="start">→ shown in the app</text>
+<rect x="300" y="770" width="280" height="165" rx="10" fill="#EAF1FB" stroke="#3B6FB6" stroke-width="2"/>
+<text x="440.0" y="800" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#222" text-anchor="middle">Files (no database)</text>
+<text x="440.0" y="826" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">data/resume.json: 35 facts</text>
+<text x="440.0" y="846" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">eval/eval_set.jsonl: 50 jobs</text>
+<text x="440.0" y="866" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">eval/claim_labels.csv</text>
+<text x="440.0" y="886" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">results/: every eval run</text>
+<text x="440.0" y="906" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">.env: keys + model names</text>
+<polyline points="430,770 430,612" fill="none" stroke="#4a4a4a" stroke-width="2" marker-end="url(#head)"/>
+<text x="438" y="745" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#444" text-anchor="start">resume.json</text>
+<text x="640" y="897" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="bold" fill="#6A4FB3" text-anchor="start">Hosted models (HTTPS APIs, keys read from .env)</text>
+<rect x="640" y="770" width="280" height="100" rx="10" fill="#F1ECF9" stroke="#6A4FB3" stroke-width="2"/>
+<text x="780.0" y="800" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#222" text-anchor="middle">Groq API</text>
+<text x="780.0" y="826" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">openai/gpt-oss-20b</text>
+<text x="780.0" y="846" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">tailor (default) + resume import</text>
+<rect x="960" y="770" width="260" height="100" rx="10" fill="#F1ECF9" stroke="#6A4FB3" stroke-width="2"/>
+<text x="1090.0" y="800" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#222" text-anchor="middle">OpenRouter API</text>
+<text x="1090.0" y="826" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">models ending in :free</text>
+<text x="1090.0" y="846" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">e.g. Particle-1 (model picker)</text>
+<rect x="1340" y="770" width="300" height="100" rx="10" fill="#F1ECF9" stroke="#6A4FB3" stroke-width="2"/>
+<text x="1490.0" y="800" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#222" text-anchor="middle">Groq API</text>
+<text x="1490.0" y="826" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">openai/gpt-oss-120b</text>
+<text x="1490.0" y="846" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">AI judge (eval only)</text>
+<polyline points="780,612 780,768" fill="none" stroke="#4a4a4a" stroke-width="2" marker-start="url(#head)" marker-end="url(#head)"/>
+<text x="790" y="745" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#444" text-anchor="start">request / JSON</text>
+<polyline points="930,612 930,735 1090,735 1090,768" fill="none" stroke="#4a4a4a" stroke-width="2" marker-start="url(#head)" marker-end="url(#head)"/>
+<text x="1010" y="728" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#444" text-anchor="middle">:free models</text>
+<rect x="30" y="1000" width="530" height="195" rx="10" fill="#EAF1FB" stroke="#3B6FB6" stroke-width="2"/>
+<text x="295.0" y="1030" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#222" text-anchor="middle">Resume upload: resume_import.py</text>
+<text x="295.0" y="1056" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">PDF, DOCX or pasted text → plain text</text>
+<text x="295.0" y="1076" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">code removes email, phone and links</text>
+<text x="295.0" y="1096" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">code numbers every line</text>
+<text x="295.0" y="1116" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">place(): the model returns line numbers only</text>
+<text x="295.0" y="1136" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">code copies each fact word for word, gives IDs</text>
+<text x="295.0" y="1156" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">→ you review it in the app → used this session</text>
+<polyline points="270,282 270,998" fill="none" stroke="#4a4a4a" stroke-width="2" marker-start="url(#head)" marker-end="url(#head)"/>
+<text x="262" y="640" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#444" text-anchor="end">resume file</text>
+<text x="262" y="657" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#444" text-anchor="end">/ facts to review</text>
+<polyline points="560,1060 600,1060 600,820 638,820" fill="none" stroke="#4a4a4a" stroke-width="2" marker-end="url(#head)"/>
+<text x="608" y="945" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#444" text-anchor="start">line numbers</text>
+<rect x="620" y="990" width="1040" height="230" rx="14" fill="none" stroke="#8a8a8a" stroke-width="2" stroke-dasharray="8 6"/>
+<text x="640" y="1016" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="15" font-weight="bold" fill="#444" text-anchor="start">Offline eval</text>
+<text x="755.2" y="1016" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="14" font-weight="normal" fill="#666" text-anchor="start">(not in the app&#x27;s request path)</text>
+<rect x="640" y="1035" width="440" height="78" rx="10" fill="#FFFFFF" stroke="#555555" stroke-width="2"/>
+<text x="860.0" y="1065" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#222" text-anchor="middle">judge_check.py</text>
+<text x="860.0" y="1091" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">judge vs my hand scores → agreement %</text>
+<rect x="640" y="1125" width="440" height="78" rx="10" fill="#FFFFFF" stroke="#555555" stroke-width="2"/>
+<text x="860.0" y="1155" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#222" text-anchor="middle">verify_check.py</text>
+<text x="860.0" y="1181" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">verifier vs 93 labeled claims (local, no API)</text>
+<rect x="1110" y="1035" width="310" height="168" rx="10" fill="#FFFFFF" stroke="#555555" stroke-width="2"/>
+<text x="1265.0" y="1065" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#222" text-anchor="middle">eval.py</text>
+<text x="1265.0" y="1091" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">tailor_resume() on 50 jobs</text>
+<text x="1265.0" y="1111" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">code checks + judge → pass rate,</text>
+<text x="1265.0" y="1131" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">faithfulness, fixes, reworded %,</text>
+<text x="1265.0" y="1151" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">top placement, skill recall</text>
+<text x="1265.0" y="1171" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">writes results/</text>
+<rect x="1440" y="1035" width="200" height="168" rx="10" fill="#E8F5E9" stroke="#2E7D32" stroke-width="2"/>
+<text x="1540.0" y="1065" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="16" font-weight="bold" fill="#222" text-anchor="middle">judge.py</text>
+<text x="1540.0" y="1091" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">sees the summary</text>
+<text x="1540.0" y="1111" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">and reworded bullets</text>
+<text x="1540.0" y="1131" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#333" text-anchor="middle">→ faithful, issues</text>
+<polyline points="1420,1119 1438,1119" fill="none" stroke="#4a4a4a" stroke-width="2" marker-end="url(#head)"/>
+<polyline points="1280,1035 1280,702" fill="none" stroke="#4a4a4a" stroke-width="2" marker-end="url(#head)"/>
+<text x="1290" y="960" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#444" text-anchor="start">calls the same</text>
+<text x="1290" y="977" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#444" text-anchor="start">tailor_resume()</text>
+<polyline points="1540,1035 1540,872" fill="none" stroke="#4a4a4a" stroke-width="2" marker-end="url(#head)"/>
+<text x="1550" y="960" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="13" font-weight="normal" fill="#444" text-anchor="start">judge call</text>
+</svg>

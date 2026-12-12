@@ -1,9 +1,12 @@
-run_tag,model,judge,runs,Pass rate (%),Typical (%),Hard (%),Faithfulness (%),Judge faithful (%),Correct tailor/reject (%),Roles filled by model (%),Automatic fixes per resume,several sources,not a bullet fact,duplicate,new number,role filled,Reworded bullets (%),Top placement (%),Missing-skill recall (%),Error rate (%),Avg latency (s)
-full_openai_gpt-oss-20b_20261124-000248,openai/gpt-oss-20b,openai/gpt-oss-120b,1,100.0,100.0,n/a,100.0,100.0,100.0,100.0,0.00,0.00,0.00,0.00,0.00,0.00,0.0,100.0,100.0,0.0,1.02
-full_openai_gpt-oss-20b_20261124-000713,openai/gpt-oss-20b,off,1,100.0,100.0,n/a,100.0,n/a,100.0,100.0,0.00,0.00,0.00,0.00,0.00,0.00,0.0,100.0,100.0,0.0,0.95
-full_openai_gpt-oss-20b_20261124-000833,openai/gpt-oss-20b,openai/gpt-oss-120b,1,50.0,50.0,50.0,50.0,50.0,100.0,100.0,0.00,0.00,0.00,0.00,0.00,0.00,8.3,63.2,81.0,0.0,0.90
-full_openai_gpt-oss-20b_20261124-002235,openai/gpt-oss-20b,openai/gpt-oss-120b,1,75.0,66.7,83.3,75.0,75.0,100.0,100.0,0.00,0.00,0.00,0.00,0.00,0.00,10.6,66.0,81.0,0.0,0.96
-full_openai_gpt-oss-20b_20261124-002650,openai/gpt-oss-20b,off,1,96.0,96.7,95.0,95.7,n/a,100.0,95.7,0.04,0.00,0.00,0.00,0.00,0.04,7.9,65.3,90.3,0.0,1.07
-full_openai_gpt-oss-20b_20261124-131516,openai/gpt-oss-20b,openai/gpt-oss-120b,1,25.0,16.7,33.3,25.0,25.0,100.0,91.7,0.08,0.00,0.00,0.00,0.00,0.08,52.3,74.3,81.0,0.0,1.17
-full_openai_gpt-oss-20b_20261124-134552,openai/gpt-oss-20b,openai/gpt-oss-120b,1,50.0,33.3,66.7,50.0,50.0,100.0,91.7,0.08,0.00,0.00,0.00,0.00,0.08,4.0,74.3,81.0,0.0,0.98
-full_openai_gpt-oss-20b_20261124-140645,openai/gpt-oss-20b,openai/gpt-oss-120b,1,41.7,66.7,16.7,62.5,62.5,66.7,100.0,0.00,0.00,0.00,0.00,0.00,0.00,3.5,78.1,93.3,33.3,14.87
+run_tag,model,judge,runs,Pass rate (%),Typical (%),Hard (%),Faithfulness (%),Judge faithful (%),Correct tailor/reject (%),Roles filled by model (%),Automatic fixes per resume,several sources,not a bullet fact,duplicate,new number,role filled,unsupported bullet,Reworded bullets (%),Top placement (%),Missing-skill recall (%),Error rate (%),Avg latency (s),verifier
+full_openai_gpt-oss-20b_20261124-000248,openai/gpt-oss-20b,openai/gpt-oss-120b,1,100.0,100.0,n/a,100.0,100.0,100.0,100.0,0.00,0.00,0.00,0.00,0.00,0.00,,0.0,100.0,100.0,0.0,1.02,
+full_openai_gpt-oss-20b_20261124-000713,openai/gpt-oss-20b,off,1,100.0,100.0,n/a,100.0,n/a,100.0,100.0,0.00,0.00,0.00,0.00,0.00,0.00,,0.0,100.0,100.0,0.0,0.95,
+full_openai_gpt-oss-20b_20261124-000833,openai/gpt-oss-20b,openai/gpt-oss-120b,1,50.0,50.0,50.0,50.0,50.0,100.0,100.0,0.00,0.00,0.00,0.00,0.00,0.00,,8.3,63.2,81.0,0.0,0.90,
+full_openai_gpt-oss-20b_20261124-002235,openai/gpt-oss-20b,openai/gpt-oss-120b,1,75.0,66.7,83.3,75.0,75.0,100.0,100.0,0.00,0.00,0.00,0.00,0.00,0.00,,10.6,66.0,81.0,0.0,0.96,
+full_openai_gpt-oss-20b_20261124-002650,openai/gpt-oss-20b,off,1,96.0,96.7,95.0,95.7,n/a,100.0,95.7,0.04,0.00,0.00,0.00,0.00,0.04,,7.9,65.3,90.3,0.0,1.07,
+full_openai_gpt-oss-20b_20261124-131516,openai/gpt-oss-20b,openai/gpt-oss-120b,1,25.0,16.7,33.3,25.0,25.0,100.0,91.7,0.08,0.00,0.00,0.00,0.00,0.08,,52.3,74.3,81.0,0.0,1.17,
+full_openai_gpt-oss-20b_20261124-134552,openai/gpt-oss-20b,openai/gpt-oss-120b,1,50.0,33.3,66.7,50.0,50.0,100.0,91.7,0.08,0.00,0.00,0.00,0.00,0.08,,4.0,74.3,81.0,0.0,0.98,
+full_openai_gpt-oss-20b_20261124-140645,openai/gpt-oss-20b,openai/gpt-oss-120b,1,41.7,66.7,16.7,62.5,62.5,66.7,100.0,0.00,0.00,0.00,0.00,0.00,0.00,,3.5,78.1,93.3,33.3,14.87,
+full_openai_gpt-oss-20b_20261201-192456,openai/gpt-oss-20b,openai/gpt-oss-120b,1,75.0,66.7,83.3,75.0,75.0,100.0,100.0,0.17,0.00,0.08,0.00,0.00,0.00,0.08,11.2,66.0,81.0,0.0,0.98,cross-encoder/nli-deberta-v3-base
+full_openai_gpt-oss-20b_20261201-193012,openai/gpt-oss-20b,openai/gpt-oss-120b,1,41.7,33.3,50.0,41.7,41.7,100.0,100.0,0.00,0.00,0.00,0.00,0.00,0.00,0.00,11.4,66.0,81.0,0.0,0.96,cross-encoder/nli-deberta-v3-base
+full_openai_gpt-oss-20b_20261201-193526,openai/gpt-oss-20b,off,1,100.0,100.0,100.0,100.0,n/a,100.0,100.0,1.17,0.00,0.00,0.00,0.00,0.00,1.17,40.7,68.8,81.0,0.0,1.06,cross-encoder/nli-deberta-v3-base

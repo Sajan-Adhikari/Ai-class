@@ -2,3 +2,7 @@ openai
 python-dotenv
 streamlit
 python-docx
+pdfminer.six
+torch
+transformers
+sentencepiece

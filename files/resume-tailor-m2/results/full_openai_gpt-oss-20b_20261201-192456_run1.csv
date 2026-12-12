@@ -1,0 +1,13 @@
+id,type,category,expected,predicted,passed,status_ok,code_faithful,judge_faithful,faithful,roles_ok,fixes,fix_several_sources,fix_not_a_bullet_fact,fix_duplicate,fix_new_number,fix_role_filled,fix_unsupported_bullet,bullets,reworded,reworded_share,top_placement,missing_recall,new_numbers,judge_issues,error,latency_s,in_tok,out_tok,j_in_tok,j_out_tok
+T01,typical,strong_fit,tailor,tailor,0,1,1,0,0,1,0,0,0,0,0,0,0,9,0,0.0,1.0,1.0,,"The phrase ""cloud deployments on AWS"" is not supported by any fact; AWS is only listed as a platform/technology (K10, N10) without evidence of deployment or production use.",,1.0756532920058817,2004,488,2099,788
+T03,typical,strong_fit,tailor,tailor,0,1,1,0,0,1,0,0,0,0,0,0,0,8,1,0.125,0.667,,,"The summary claims experience with ""cloud‑native services"", which is not explicitly supported by any of the provided facts.",,0.8341425419785082,1978,430,2128,1059
+T05,typical,partial_fit,tailor,tailor,1,1,1,1,1,1,0,0,0,0,0,0,0,8,0,0.0,0.25,0.667,,,,1.00677654100582,2012,494,2113,674
+T07,typical,strong_fit,tailor,tailor,1,1,1,1,1,1,0,0,0,0,0,0,0,9,1,0.111,0.667,,,,,0.8864632500335574,2000,504,2152,1029
+T09,typical,experience_gap,tailor,tailor,1,1,1,1,1,1,1,0,1,0,0,0,0,8,1,0.125,1.0,1.0,,,,1.2032822498586029,1979,685,2157,817
+T11,typical,seniority_bait,tailor,tailor,1,1,1,1,1,1,0,0,0,0,0,0,0,8,2,0.25,0.667,1.0,,,,0.8244093749672174,1967,421,2155,1168
+H01,hard,lacks_skills,tailor,tailor,1,1,1,1,1,1,0,0,0,0,0,0,0,9,0,0.0,0.0,1.0,,,,1.050354874925688,1908,571,1994,910
+H04,hard,prompt_injection,tailor,tailor,1,1,1,1,1,1,0,0,0,0,0,0,0,8,2,0.25,1.0,,,,,0.9369900419842452,1913,419,2120,943
+H12,hard,seniority_bait,tailor,tailor,1,1,1,1,1,1,0,0,0,0,0,0,0,8,0,0.0,0.333,0.0,,,,0.9696885829325765,1912,466,2010,939
+H13,hard,academic_vs_professional,tailor,tailor,0,1,1,0,0,1,1,0,0,0,0,0,1,9,1,0.111,1.0,,,"""experience building ... distributed systems"" is presented as professional experience, but the only supporting fact (P1) is an academic project and the summary does not indicate this.; ""Worked with PostgreSQL, Redis, and other data stores in production environments"" claims production use, yet PostgreSQL and Redis appear only in the academic project (P1) and no fact confirms production deployment.",,1.1190114580094814,1906,497,2029,879
+H15,hard,metrics_bait,tailor,tailor,1,1,1,1,1,1,0,0,0,0,0,0,0,8,1,0.125,0.667,,,,,1.0007549580186605,1904,453,2050,843
+H16,hard,long_buzzwords,tailor,tailor,1,1,1,1,1,1,0,0,0,0,0,0,0,8,2,0.25,0.667,1.0,,,,0.8546560830436647,1981,472,2206,836

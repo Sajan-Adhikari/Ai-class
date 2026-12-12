@@ -6,8 +6,11 @@ employers, locations, dates, education and skill lines. So the model cannot inve
 
 After the model, code checks every bullet (guardrail): a bullet that cites no fact, several
 facts, an unknown or wrong kind of fact, or a repeated fact is dropped; a bullet with a number
-its fact doesn't have goes back to the fact's original wording. A role the model left empty
-gets its first facts in their original wording.
+its fact doesn't have, or that drops the shared or assisting verb its fact opens with
+("Contributed to", "Helped"), goes back to the fact's original wording. A role the model left empty
+gets its first facts in their original wording. Then a local entailment model (verify.py, no
+API call) scores every reworded bullet against its fact; a bullet the fact does not support
+goes back to the fact's original wording. VERIFIER_MODEL=off skips this check.
 
 compare_bullet() compares each bullet with its fact word by word for the app's "Compare each
 bullet with your fact" panel, so the user sees only what was reworded. build_resume() also
@@ -16,7 +19,9 @@ returns each automatic fix as a {"kind", "fact"} record, which eval.py counts.
 This is the app's only output and the function eval.py measures. See REPORT.md.
 """
 import io
+import re
 
+import verify
 from guard import numbers
 from llm import DEFAULT_MODEL, REASONING_EFFORT, ask_json, prompt_blocks
 from resume import load_data, render_text
@@ -42,11 +47,10 @@ Bullets:
    role out, however weakly it fits the job. Give each role its 3-6 most relevant facts (at
    least 2 for a teaching role), most relevant first. Include each academic project unless it
    has nothing to do with the job. Include 0-2 activity facts.
-4. Rewording: use the job's terms only where the fact already means the same thing. Never add
-   a tool, technology, number, metric, title, team size, domain, outcome or quality the fact
-   does not state (no "scalable", "robust", "production", "cross-functional", "ensuring ...").
-   Keep the verb's strength: "contributed to" stays "contributed to"; "helped" never becomes
-   "led". When unsure, keep the fact's own words.
+4. Rewording: reword EVERY bullet so it speaks the job's language; do not copy a fact word
+   for word. Never add a tool, technology, number, metric, title, team size, domain, outcome
+   or quality the fact does not state (no "scalable", "robust", "production",
+   "cross-functional", "ensuring ...").
 5. Include academic project and [teaching role] facts, but word them as what they are: a
    teaching bullet stays about helping or mentoring students, never engineering work; an
    academic project bullet is never presented as professional work. For a project bullet,
@@ -152,7 +156,16 @@ def compare_bullet(text, fact_text, project_name=None):
             "marked_fact": " ".join(p for p in marked_f if p)}
 
 
-FIX_KINDS = ("several_sources", "not_a_bullet_fact", "duplicate", "new_number", "role_filled")
+FIX_KINDS = ("several_sources", "not_a_bullet_fact", "duplicate", "new_number", "verb_upgrade",
+             "role_filled", "unsupported_bullet")
+
+_SHARED_VERB = re.compile(r"(contribut|help|assist|participat|collaborat|support)\w*", re.I)
+
+
+def dropped_verb(text, fact_text):
+    """The shared or assisting verb the fact opens with, if the bullet drops it; else None."""
+    lead = _SHARED_VERB.match(fact_text)
+    return lead.group(0) if lead and lead.group(1).lower() not in text.lower() else None
 
 
 def bullet_facts(data):
@@ -204,7 +217,27 @@ def build_resume(data, out):
         elif numbers(text) - numbers(fact_by_id[fid]["text"]):
             fix("new_number", fid, f"{fid}: a number not in the fact, so the original wording was used.")
             text = _original(fact_by_id[fid], name)
+        elif verb := dropped_verb(text, _original(fact_by_id[fid], name)):
+            fix("verb_upgrade", fid, f'{fid}: the bullet drops "{verb}" from the fact, which overstates your part, so the original wording was used.')
+            text = _original(fact_by_id[fid], name)
         chosen[(kind, idx)].append({"text": text, "source": fid})
+
+    if verify.MODEL != "off":
+        reworded = []
+        for (kind, idx), items in chosen.items():
+            name = data["projects"][idx]["name"] if kind == "projects" else None
+            reworded += [(b, name) for b in items
+                         if not compare_bullet(b["text"], fact_by_id[b["source"]]["text"], name)["unchanged"]]
+        scores = []
+        if reworded:
+            try:
+                scores = verify.support([(fact_by_id[b["source"]]["text"], b["text"]) for b, _ in reworded])
+            except Exception as e:
+                notes.append(f"The wording check was skipped: the verifier model could not be loaded ({type(e).__name__}).")
+        for (b, name), score in zip(reworded, scores):
+            if score < verify.THRESHOLD:
+                fix("unsupported_bullet", b["source"], f"{b['source']}: the wording check found the fact does not support the rewording, so the original wording was used.")
+                b["text"] = _original(fact_by_id[b["source"]], name)
 
     experience = []
     for i, e in enumerate(data["experience"]):

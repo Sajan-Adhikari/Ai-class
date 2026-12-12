@@ -18,7 +18,11 @@ OPENROUTER_API_KEY=your_key_here        # only needed for models ending in ":fre
 TAILOR_MODEL=openai/gpt-oss-20b         # model the app and eval use by default
 JUDGE_MODEL=openai/gpt-oss-120b         # fixed AI judge
 TAILOR_REASONING_EFFORT=low             # reasoning models only; saves tokens
+VERIFIER_MODEL=cross-encoder/nli-deberta-v3-base   # local wording check; "off" disables it
+VERIFIER_THRESHOLD=0.986                # a bullet scoring below this goes back to my wording
 ```
+
+The verifier is a local model, not an API call: `pip install` adds PyTorch and Transformers, and the first **Tailor** click downloads the model once (about 740 MB) and runs it on this machine.
 
 Model IDs ending in `:free` (OpenRouter's free models) always go to OpenRouter; every other model uses `LLM_PROVIDER`. So the tailor and the judge can run on different providers.
 Model IDs: https://console.groq.com/docs/models (Groq) or https://openrouter.ai/models (OpenRouter).
@@ -32,16 +36,36 @@ streamlit run app.py
 
 It opens at http://localhost:8501.
 
-1. Paste a job description (or click **Try a sample job**) and click **Tailor**.
-2. You get the whole resume tailored to the job, with **Download .docx**. Each bullet rewrites one fact (its ID is shown in gray); the model picks, orders and rewords facts, and code fills in titles, employers, dates, education and skill lines from `data/resume.json`.
-3. **Compare each bullet with your fact** says how many bullets use your original wording, shows only the reworded ones next to their fact (words the bullet adds are highlighted, words of the fact it leaves out are struck through) and lists the unchanged ones by ID. **Automatic fixes** lists anything the code checks dropped or put back to your own wording.
-4. **Not on your resume** lists the job's requirements your resume doesn't support (a private note).
+1. The sidebar shows the active resume: the default `data/resume.json`, or your own. To use your own, open **Use your own resume**, upload a PDF or DOCX (or paste the text) and click **Import**, then check and fix it in **Review your imported resume** and click **Use this resume** (see "Import a resume" below).
+2. Paste a job description (or click **Try a sample job**) and click **Tailor**.
+3. You get the whole resume tailored to the job, with **Download .docx**. Each bullet rewrites one fact (its ID is shown in gray); the model picks, orders and rewords facts, and code fills in titles, employers, dates, education and skill lines from the active resume.
+4. **Compare each bullet with your fact** says how many bullets use your original wording, shows only the reworded ones next to their fact (words the bullet adds are highlighted, words of the fact it leaves out are struck through) and lists the unchanged ones by ID. **Automatic fixes** lists anything the code checks or the wording check dropped or put back to your own wording.
+5. **Not on your resume** lists the job's requirements your resume doesn't support (a private note).
 
 Free OpenRouter models can take 10-40 s; the app keeps the last result while you download.
 
-Bad input gets a message, not a crash: an empty box or a few random characters are stopped before any model call (`guard.py`), a non-software or non-job text is rejected by the model with a reason, and an API failure shows "try again". After the model, code drops a bullet that cites no fact, several facts, an unknown fact or a skills/education fact, and puts a bullet with a number its fact lacks back to your own wording.
+Bad input gets a message, not a crash: an empty box or a few random characters are stopped before any model call (`guard.py`), a non-software or non-job text is rejected by the model with a reason, and an API failure shows "try again". After the model, code drops a bullet that cites no fact, several facts, an unknown fact or a skills/education fact, and puts a bullet back to your own wording when it has a number its fact lacks or drops the "Contributed to" / "Helped"-style verb its fact opens with. Then a local entailment model (`verify.py`) scores every reworded bullet against the fact it cites, and a bullet the fact doesn't support also goes back to your own wording. The summary is not checked this way (see REPORT.md).
 
-Not wired up yet (placeholder): **Upload a resume**. Today the app reads my hand-written `data/resume.json`. Planned next: a PDF uploader that turns an uploaded resume into the same `resume.json` format, for the user to review before it's used.
+## Import a resume
+
+`resume_import.py` turns a PDF, a DOCX or pasted text into the same shape as `data/resume.json`:
+
+1. Code extracts the text (`pdfminer.six` for PDF, `python-docx` for DOCX). A scanned PDF, a very short text or more than 20,000 characters gets a message and no model call.
+2. Code removes emails, phone numbers and links, so the model never sees them, and pre-fills them as contact fields.
+3. Code numbers the lines. One model call (`TAILOR_MODEL`) returns which lines form each fact and where each belongs, plus heading details (title, employer, dates, degree). It never writes a fact.
+4. Code copies every fact word for word from its lines and assigns the IDs. It keeps a heading detail only when it appears in its own lines, and lists every line it couldn't place.
+5. Code marks every skills line as a technology list, and a role fact too when it is a list of short comma-separated names (flagged, so you can untick it).
+6. In the app you review everything (facts, role type work/teaching, the "only lists technologies" box, contact fields) and click **Use this resume**. Projects are shown as academic projects.
+
+The imported resume lives only in the browser session: nothing is saved, a reload brings back `data/resume.json`, and the eval always uses `data/resume.json`.
+
+Check the import against your own resume data (one model call, no judge):
+
+```bash
+python import_check.py --file ~/path/to/your_resume.docx
+```
+
+It prints the share of facts recovered word for word, the share in the right section and role, label agreement and unplaced lines, then every mismatch to read.
 
 ## Core function
 
@@ -97,12 +121,25 @@ Then the examples that failed. Per-example scores (.csv) and full outputs, with 
 2. Fill `eval/human_scores_<tag>.csv` (my_faithful yes/no, plus a note).
 3. `python judge_check.py --results results/<file>_run1.jsonl --human eval/human_scores_<tag>.csv`
 
+## Check the local verifier against labeled claims
+
+```bash
+python verify_check.py --model cross-encoder/nli-deberta-v3-base
+```
+
+No API calls. It scores the model on `eval/claim_labels.csv` (reworded bullets and summary sentences labeled supported or unsupported), picks the threshold on the `tune` rows and reports, on the `held_out` rows, the share of unsupported claims caught and of supported claims wrongly flagged.
+
 ## Files
 
 ```
 app.py                 web app (Streamlit)
+resume_import.py       resume import: text extraction, contact removal, line placement (one model call), building the data
+import_check.py        round-trip check of the import against data/resume.json
 resume_tailor.py       core function: full-resume tailoring, code checks and .docx export (measured by the eval)
 guard.py               guardrails: input check before the model, code checks after it
+verify.py              local entailment model: does a fact support a reworded bullet? (no API call)
+verify_check.py        verifier vs. the labeled claims
+eval/claim_labels.csv  93 reworded bullets and summary sentences labeled supported / unsupported
 judge.py               AI judge (fabrication check; its usable verdict is stored, not scored)
 llm.py                 API call helper (Groq or OpenRouter, chosen per model) and model settings
 eval.py                eval script
