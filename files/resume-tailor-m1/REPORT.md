@@ -136,7 +136,7 @@ It was the only free model that completed the eval. It makes the right tailor/re
 | Date | What changed | Pass rate % | What I learned |
 |---|---|---|---|
 | 2026-11-07 | Baseline: gpt-oss-20b, full-context prompting (no RAG), 50-example eval set | 18.0  | Decisions and gap-flagging are good; the main failure is inflated wording ("designed" for "contributed to", "scalable", "robust"). |
-| 2026-11-07 | Prompt v2: rules on verb strength and added qualities, bad/good examples from my facts, self-check step. Judge told to grade the output, not my fit. Reasoning effort set to low. | Full run pending | On a small test, 2 of 4 previously failing outputs passed. Low reasoning effort fixed empty replies and used about 5× fewer tokens. 
+| 2026-11-07 | Prompt v2: rules on verb strength and added qualities, bad/good examples from my facts, self-check step. Judge told to grade the output, not my fit. Reasoning effort set to low. | 36.0 | Faithfulness rose from 13.3% to 44.7% and usable from 15.6% to 36.8%. But correct decisions fell from 98% to 86%: the model now rejects 7 real software jobs because I lack their skills (e.g. iOS, Kubernetes, 8+ years). Next: tell it a weak fit is not a reason to reject. |
 
 ### Three examples the chosen model got wrong
 
@@ -147,4 +147,4 @@ It was the only free model that completed the eval. It makes the right tailor/re
 3. T17: code check. One bullet cites only D1 (education). The judge missed this.
    _Why I think it failed:_ the new-grad job asked for fundamentals, so the model turned education into an experience bullet.
 
-What I will change first: done in prompt v2. Explicit rules against stronger verbs and added qualities, worked bad/good examples, and a self-check before answering.
+What I will change first: done in prompt v2 (rules against stronger verbs and added qualities, bad/good examples, a self-check). Next: stop it rejecting software jobs I am a weak fit for.
